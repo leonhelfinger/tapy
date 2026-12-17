@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { openEditor } from "./seed-workspace";
 
 test.describe("Matrix 4-Layer Scroll Parity & Alignment (E2E)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/app");
-    await page.waitForSelector('textarea[data-matrix-layer="textarea"]');
+    await openEditor(page);
   });
 
   test("synchronizes scrollTop across Gutter, Textarea, Backdrop and Results over 500 lines", async ({

@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { openEditor } from "./seed-workspace";
 
 const modifier = process.platform === "darwin" ? "Meta" : "Control";
 
 test.describe("Core Keyboard Shortcuts & Accessibility Navigation (E2E)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/app");
-    await page.waitForSelector('textarea[data-matrix-layer="textarea"]');
+    await openEditor(page);
   });
 
   test("opens command search dialog via Modifier+K", async ({ page }) => {

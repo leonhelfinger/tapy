@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { openEditor } from "./seed-workspace";
 
 test.describe("Drag-and-Drop File Import (E2E)", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/app");
-    await page.waitForSelector('textarea[data-matrix-layer="textarea"]');
+    await openEditor(page);
   });
 
   test("imports a .tapy file via drag-and-drop, creates a new sheet and updates content", async ({
