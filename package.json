@@ -21,7 +21,7 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "deploy": "npm run desktop:build && npm run build && npx wrangler pages deploy out --project-name tapy --branch master",
+    "deploy": "npm run desktop:build && npm run build && npx wrangler pages deploy out --project-name tapy --branch main",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

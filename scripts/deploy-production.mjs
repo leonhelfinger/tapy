@@ -35,7 +35,7 @@ try {
   log("Build Output:\n" + buildOutput);
 
   log("Step 3: Deploying to Cloudflare Pages via wrangler...");
-  const deployOutput = execSync("npx wrangler pages deploy out --project-name tapy --branch master", {
+  const deployOutput = execSync("npx wrangler pages deploy out --project-name tapy --branch main", {
     cwd: projectRoot,
     encoding: "utf8",
     env: { ...process.env, PATH: `${process.env.PATH}:/opt/homebrew/bin:/usr/local/bin` }
