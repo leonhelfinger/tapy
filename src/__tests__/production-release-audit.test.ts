@@ -102,7 +102,7 @@ describe("Audit 4 / Schritt 4: Production Release, Observability & Security Audi
     expect(redirects).toContain("/downloads/*.dmg");
     expect(redirects).toContain("/downloads/*.tar.gz");
     expect(redirects).toContain(
-      "https://github.com/leonhelfinger/tapy-app/releases/latest/download/"
+      "https://github.com/leonhelfinger/tapy/releases/latest/download/"
     );
     // Das committete, geprüfte Manifest wird ausgeliefert — nicht eines aus der CI
     // und nicht das Asset eines CI-Builds.

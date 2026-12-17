@@ -173,7 +173,7 @@ describe("Audit 3 / Schritt 3: Supabase Schema, CI/CD & Production Infrastructur
     const redirects = fs.readFileSync(redirectsPath, "utf8");
     expect(redirects).toContain("/downloads/Tapy.dmg");
     expect(redirects).toContain(
-      "https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy.dmg"
+      "https://github.com/leonhelfinger/tapy/releases/latest/download/Tapy.dmg"
     );
     expect(redirects).toContain("302");
   });

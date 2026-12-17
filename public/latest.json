@@ -5,7 +5,7 @@
   "platforms": {
     "darwin-aarch64": {
       "signature": "",
-      "url": "https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy.app.tar.gz"
+      "url": "https://github.com/leonhelfinger/tapy/releases/latest/download/Tapy.app.tar.gz"
     }
   },
   "sha256": "782d530d9f92f9039e64ff8ab5b448e55d12371062785be0324c3400e4528cbb"

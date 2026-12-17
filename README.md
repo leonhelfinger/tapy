@@ -6,7 +6,7 @@ Tapy is a local-first notepad calculator for people who think in lines. Write no
 variables and math in the same buffer; the result of every line appears beside it as
 you type. It runs in the browser and as a native macOS app.
 
-[Website](https://gettapy.com) · [Open the web app](https://gettapy.com/app) · [Docs](https://gettapy.com/docs) · [Download for macOS](https://github.com/leonhelfinger/tapy-app/releases/latest)
+[Website](https://gettapy.com) · [Open the web app](https://gettapy.com/app) · [Docs](https://gettapy.com/docs) · [Download for macOS](https://github.com/leonhelfinger/tapy/releases/latest)
 
 ![Tapy — the notepad calculator that does the math while you type](public/og.png)
 

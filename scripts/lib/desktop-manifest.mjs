@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const UPDATE_URL =
-  "https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy.app.tar.gz";
+  "https://github.com/leonhelfinger/tapy/releases/latest/download/Tapy.app.tar.gz";
 
 /**
  * Baut das Updater-Manifest. Eine Quelle fuer out/ und public/, damit ein
