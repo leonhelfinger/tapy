@@ -1,0 +1,99 @@
+/* =========================================================================
+   Tapy Deterministic Editor Typography Matrix (Single Source of Truth)
+   Guarantees 0.00px baseline & scroll parity across all 4 synchronized layers:
+   1. LineNumbersGutter (src/components/editor/line-numbers.tsx)
+   2. HighlightedBackdrop (src/components/editor.tsx)
+   3. Input <textarea> (src/components/editor.tsx)
+   4. ResultsOutputColumn (src/components/editor/results-column.tsx)
+   ========================================================================= */
+
+:root,
+[data-editor-font="mono"] {
+  --editor-font-family:
+    var(--font-geist-mono, 'Menlo'), 'Menlo', 'Monaco',
+    'Courier New', monospace;
+  --editor-font-size: 14px;
+  --editor-line-height: 28px;
+  --editor-padding-top: 16px;
+  --editor-padding-bottom: 96px;
+  --editor-padding-x: 16px;
+  --editor-padding-y: 16px;
+}
+
+[data-editor-size="12"] {
+  --editor-font-size: 12px;
+}
+
+[data-editor-size="14"] {
+  --editor-font-size: 14px;
+}
+
+[data-editor-size="16"] {
+  --editor-font-size: 16px;
+}
+
+[data-editor-spacing="compact"] {
+  --editor-line-height: 24px;
+}
+
+[data-editor-spacing="regular"] {
+  --editor-line-height: 28px;
+}
+
+[data-editor-spacing="large"] {
+  --editor-line-height: 36px;
+}
+
+.editor-matrix-text {
+  font-family: var(--editor-font-family);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-line-height);
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+  font-kerning: none;
+  font-feature-settings:
+    "tnum" 1,
+    "liga" 0,
+    "calt" 0,
+    "kern" 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
+}
+
+.editor-matrix-row {
+  height: var(--editor-line-height);
+  min-height: var(--editor-line-height);
+  max-height: var(--editor-line-height);
+  line-height: var(--editor-line-height);
+  box-sizing: border-box;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 0;
+}
+
+.editor-matrix-container-padding {
+  padding-top: var(--editor-padding-top);
+  padding-bottom: var(--editor-padding-bottom);
+}
+
+.editor-matrix-horizontal-padding {
+  padding-left: var(--editor-padding-x);
+  padding-right: var(--editor-padding-x);
+}
+
+.editor-matrix-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: none;
+}
+
+.editor-matrix-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tapy-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A3FF" />
+      <stop offset="50%" stop-color="#0080FF" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#tapy-bg)"/>
+  <path d="M 227 341 L 834 341 C 685 341 575 410 490 525 C 418 622 340 682 227 682 L 227 618 C 318 618 382 568 440 488 C 506 397 598 341 716 341 L 227 341 Z" fill="#FFFFFF"/>
+</svg>

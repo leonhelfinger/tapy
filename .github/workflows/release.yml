@@ -1,0 +1,96 @@
+name: Release Desktop App
+
+permissions:
+  contents: read
+
+on:
+  # Der ausgelieferte DMG entsteht lokal und wird dort geprueft (Hash, Manifeste,
+  # release:check). Ein Tag-Push darf deshalb keinen zweiten DMG mit anderem Hash
+  # bauen. Dieser Workflow laeuft nur auf ausdruecklichen Start und nur zur
+  # Diagnose; veroeffentlicht wird lokal mit `gh release create`.
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_dummy_publishable_key_for_ci_build
+
+jobs:
+  build-desktop:
+    name: Build macOS Desktop Bundle (${{ matrix.target }})
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 1.0 ist arm64-only; ein Universal- oder Intel-Build wird nicht ausgeliefert.
+          - target: aarch64-apple-darwin
+            arch: aarch64
+            bundle_arch: darwin-aarch64
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust Stable Toolchain (${{ matrix.target }})
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo Registry & Build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+          key: ${{ runner.os }}-cargo-${{ matrix.target }}-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-${{ matrix.target }}-
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Web Application
+        run: npm run build
+
+      - name: Build Tauri Desktop Package
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          npx tauri build --target ${{ matrix.target }}
+
+      - name: Collect Matrix Build Binaries
+        id: collect
+        run: |
+          mkdir -p dist-assets
+          find src-tauri/target/${{ matrix.target }}/release/bundle/dmg -name "*.dmg" -exec cp {} dist-assets/ \; || true
+          find src-tauri/target/${{ matrix.target }}/release/bundle/macos -name "*.app.tar.gz*" -exec cp {} dist-assets/ \; || true
+          cd dist-assets
+          for file in *; do
+            if [ -f "$file" ]; then
+              shasum -a 256 "$file" > "$file.sha256"
+            fi
+          done
+          ls -la
+
+      - name: Upload Architecture Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tauri-assets-${{ matrix.arch }}
+          path: dist-assets/*
+          retention-days: 1

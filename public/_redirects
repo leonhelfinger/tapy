@@ -1,0 +1,7 @@
+# Cloudflare Pages Redirect Rules
+# Deterministic macOS Desktop Download & Updater Bypass (Avoid 25MB Page Asset Limit)
+/downloads/Tapy.dmg       https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy.dmg 302
+/downloads/Tapy_latest.dmg https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy.dmg 302
+/downloads/Tapy_1.0.0_aarch64.dmg https://github.com/leonhelfinger/tapy-app/releases/latest/download/Tapy_1.0.0_aarch64.dmg 302
+/downloads/*.dmg           https://github.com/leonhelfinger/tapy-app/releases/latest/download/:splat.dmg 302
+/downloads/*.tar.gz        https://github.com/leonhelfinger/tapy-app/releases/latest/download/:splat.tar.gz 302

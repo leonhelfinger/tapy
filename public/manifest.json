@@ -1,0 +1,25 @@
+{
+  "name": "Tapy — The Smart Calculator",
+  "short_name": "Tapy",
+  "description": "Distraction-free, local-first notepad calculator built for speed and precision.",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08090A",
+  "theme_color": "#08090A",
+  "categories": ["utilities", "productivity", "finance"],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

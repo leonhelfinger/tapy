@@ -1,0 +1,459 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./editor-matrix.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-window-close: var(--window-close);
+  --color-window-minimize: var(--window-minimize);
+  --color-window-inactive: var(--window-inactive);
+  /* Flache Shell: eine Canvas-Flaeche, auf der die Panels ohne Rahmen,
+     Rundung oder Schatten liegen. Nur die Haarlinien trennen. */
+  --color-shell-canvas: var(--shell-canvas);
+  --color-linear-canvas: #08090a;
+  --color-linear-surface: #121316;
+  --color-linear-surface-elevated: #18191c;
+  --color-linear-hairline: rgba(255, 255, 255, 0.08);
+  --color-linear-hairline-hover: rgba(255, 255, 255, 0.14);
+  --color-linear-accent: #5e6ad2;
+  --color-linear-accent-hover: #707ee8;
+  --color-linear-emerald: #27c93f;
+  --color-linear-subtext: #8a8f98;
+  --color-linear-hint: #525866;
+  --color-icon-blue: var(--icon-blue);
+  --color-icon-sky: var(--icon-sky);
+  --color-icon-teal: var(--icon-teal);
+  --color-icon-pink: var(--icon-pink);
+  --color-icon-purple: var(--icon-purple);
+  --color-icon-indigo: var(--icon-indigo);
+  --color-icon-green: var(--icon-green);
+  --color-icon-yellow: var(--icon-yellow);
+  --color-icon-orange: var(--icon-orange);
+  --color-icon-red: var(--icon-red);
+  --color-icon-gray: var(--icon-gray);
+  --color-icon-fg: var(--icon-fg);
+  /* Vier Radien, keine Ableitung: 4 (Kbd, Badge, Checkbox), 6 (Button,
+     Eingabe, Menuepunkt, Tab, Toast), 8 (Panel, Dialog, Menue) und 10 fuer
+     die eine Arbeitsflaeche (Editor + Ergebnisspalte), wie Linears Karte. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-card: 10px;
+  /* Type-Skala: 13/18 ist die UI-Basis, 11/14 die Meta-Zeile. */
+  --text-ui: 13px;
+  --text-ui--line-height: 18px;
+  --text-meta: 11px;
+  --text-meta--line-height: 14px;
+  --text-title: 15px;
+  --text-title--line-height: 20px;
+  --text-display: 20px;
+  --text-display--line-height: 26px;
+  --text-chip: 12px;
+  --text-chip--line-height: 16px;
+  /* Zustaende und Kanten: Hover 0.06, Auswahl 0.10 auf Panel / 0.08 auf
+     Overlay, Kanten 0.11 (Trenner, Chip), 0.14 (Feld, ungemessen) und
+     0.18 (schwebende Flaeche). */
+  --color-surface-hover: var(--surface-hover);
+  --color-chip-surface: var(--chip-surface);
+  --color-chip-border: var(--chip-border);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-composer: var(--surface-composer);
+  --color-surface-composer-hover: var(--surface-composer-hover);
+  --color-surface-selected-overlay: var(--surface-selected-overlay);
+  /* Zeilen-Layer: Linears Auswahl-Pille ist 0,8 % Weiss auf der Karte. */
+  --color-surface-row-active: var(--surface-row-active);
+  --color-row-hover: var(--surface-row-hover);
+  --color-row-selected: var(--surface-row-selected);
+  --color-checkbox-border: var(--checkbox-border);
+  --color-bar-button: var(--surface-bar-button);
+  --color-bar-button-hover: var(--surface-bar-button-hover);
+  /* Tab-Flaechen: der aktive Tab liegt eine Stufe ueber den inaktiven,
+     die inaktiven eine Stufe ueber dem Canvas. */
+  --color-tab-active: var(--tab-active);
+  --color-tab-inactive: var(--tab-inactive);
+  --color-tab-hover: var(--tab-hover);
+  --color-overlay-form: var(--overlay-form);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-hairline-overlay: var(--hairline-overlay);
+  /* Menue: der einzige Bereich, der ueber dem Inhalt schwebt. */
+  --shadow-menu: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.6);
+  /* Shell-Hoehen: gemessen, nicht auf das 4/8-Raster gerundet. */
+  --height-sidebar-row: 28px;
+  --height-section-header: 28px;
+  --height-tab: 26px;
+  --height-menu-row: 32px;
+  --height-palette-row: 46px;
+  /* Obere Leiste 42 (Linear, QA 14.11.); Fussleiste und Ergebnisspalte
+     behalten ihre 36 eigenen Entscheidung: sie haben kein Linear-Pendant. */
+  --height-tab-bar: 42px;
+  --height-bar: 36px;
+  /* Standarddauer fuer Zustandswechsel; gemessen 100 ms. */
+  --default-transition-duration: 100ms;
+}
+
+:root {
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: #5e6ad2;
+  --chart-1: oklch(0.871 0.006 286.286);
+  --chart-2: oklch(0.552 0.016 285.938);
+  --chart-3: oklch(0.442 0.017 285.786);
+  --chart-4: oklch(0.37 0.013 285.805);
+  --chart-5: oklch(0.274 0.006 286.033);
+  --sidebar: #efeff2;
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.546 0.245 262.881);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --background: oklch(1 0 0);
+  --foreground: #000000;
+  --window-close: oklch(0.637 0.237 25.331);
+  --window-minimize: oklch(0.828 0.189 84.429);
+  --window-inactive: oklch(0.85 0.005 286);
+  --icon-blue: oklch(0.585 0.22 258);
+  --icon-sky: oklch(0.64 0.17 235);
+  --icon-teal: oklch(0.65 0.15 185);
+  --icon-pink: oklch(0.62 0.23 10);
+  --icon-purple: oklch(0.58 0.24 302);
+  --icon-indigo: oklch(0.54 0.22 276);
+  --icon-green: oklch(0.67 0.19 148);
+  --icon-yellow: oklch(0.79 0.18 82);
+  --icon-orange: oklch(0.7 0.19 52);
+  --icon-red: oklch(0.6 0.23 26);
+  --icon-gray: oklch(0.58 0.01 286);
+  --icon-fg: oklch(0.99 0 0);
+  --chip-surface: rgba(0, 0, 0, 0.04);
+  --chip-border: rgba(0, 0, 0, 0.11);
+  --surface-hover: rgba(0, 0, 0, 0.05);
+  --surface-selected: rgba(0, 0, 0, 0.08);
+  /* Anlege-Knopf (Markenkopf): eigene Flaeche 0,08, Hover eine Stufe hoeher. */
+  --surface-composer: rgba(0, 0, 0, 0.08);
+  --surface-composer-hover: rgba(0, 0, 0, 0.12);
+  --surface-selected-overlay: rgba(0, 0, 0, 0.08);
+  --surface-row-active: rgba(0, 0, 0, 0.03);
+  --surface-row-hover: rgba(0, 0, 0, 0.03);
+  --surface-bar-button: rgba(0, 0, 0, 0.04);
+  --surface-bar-button-hover: rgba(0, 0, 0, 0.08);
+  --surface-row-selected: #ecedfa;
+  /* Tag-Palette: acht feste Farben, kein freier Waehler. Die Flaeche des
+     Chips ist dieselbe Farbe bei 16 %, der Punkt traegt den vollen Ton. */
+  /* Feste Tag-Palette (§6k): ein Wert je Farbe, in beiden Themes derselbe.
+     Drei Werte sind an Linears Label-Punkten gemessen, fuenf auf gleiche
+     Helligkeit gewaehlt. Kein Indigo — das ist der UI-Akzent. */
+  --tag-red: #d35456;
+  --tag-orange: #d98e4a;
+  --tag-yellow: #c9b458;
+  --tag-green: #5baf7e;
+  --tag-teal: #4fa8a8;
+  --tag-blue: #4f9ae1;
+  --tag-purple: #b084e9;
+  --tag-pink: #d14c8a;
+  --checkbox-border: rgba(0, 0, 0, 0.14);
+  --hairline: rgba(0, 0, 0, 0.11);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+  --hairline-overlay: rgba(0, 0, 0, 0.18);
+  --workspace-card-line: rgba(0, 0, 0, 0.06);
+  --shell-canvas: #efeff2;
+  /* Tabs wie in Linears Bild: aktiv Weiss, inaktiv eine Stufe unter der
+     Leiste (#e9e8ea gegen #efeff2) — auf dem Canvas war der Pill unsichtbar.
+     Hover hat einen eigenen Ton, damit „ausgegraut" und „angehoben"
+     unterscheidbar bleiben. */
+  --tab-active: #ffffff;
+  --tab-inactive: #e9e8ea;
+  --tab-hover: #f2f1f3;
+  /* Anlege-Fenster (§6j): eigene Overlay-Flaeche, 742 x 258 bei y 172. */
+  --overlay-form: #ffffff;
+  --height-chip: 22px;
+  --width-composer: 742px;
+  --height-composer: 258px;
+  --composer-top: 172px;
+}
+
+.dark {
+  --background: #08090a;
+  /* Anlege-Fenster: eigene Overlay-Flaeche (im Bild 26,26,26). */
+  --overlay-form: #1a1a1a;
+  --foreground: #f7f8f8;
+  --card: #121316;
+  --card-foreground: #f7f8f8;
+  --popover: #212122;
+  --popover-foreground: #f7f8f8;
+  --primary: #5e6ad2;
+  --primary-foreground: #ffffff;
+  --secondary: #16171a;
+  --secondary-foreground: #f7f8f8;
+  --muted: #16171a;
+  --muted-foreground: #8a8f98;
+  --accent: #16171a;
+  --accent-foreground: #f7f8f8;
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.08);
+  --ring: #5e6ad2;
+  --chart-1: oklch(0.871 0.006 286.286);
+  --chart-2: oklch(0.552 0.016 285.938);
+  --chart-3: oklch(0.442 0.017 285.786);
+  --chart-4: oklch(0.37 0.013 285.805);
+  --chart-5: oklch(0.274 0.006 286.033);
+  --sidebar: #08090a;
+  --sidebar-foreground: #f7f8f8;
+  --sidebar-primary: #5e6ad2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #16171a;
+  --sidebar-accent-foreground: #f7f8f8;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #5e6ad2;
+  --window-inactive: oklch(0.37 0.01 286);
+  --chip-surface: rgba(255, 255, 255, 0.04);
+  --chip-border: rgba(255, 255, 255, 0.11);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-selected: rgba(255, 255, 255, 0.1);
+  --surface-composer: rgba(255, 255, 255, 0.08);
+  --surface-composer-hover: rgba(255, 255, 255, 0.12);
+  --surface-selected-overlay: rgba(255, 255, 255, 0.08);
+  --surface-row-active: rgba(255, 255, 255, 0.008);
+  --surface-row-hover: rgba(255, 255, 255, 0.03);
+  --surface-bar-button: rgba(255, 255, 255, 0.04);
+  --surface-bar-button-hover: rgba(255, 255, 255, 0.08);
+  --surface-row-selected: #1c1e39;
+  --checkbox-border: rgba(255, 255, 255, 0.14);
+  --hairline: rgba(255, 255, 255, 0.11);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --hairline-overlay: rgba(255, 255, 255, 0.18);
+  --workspace-card-line: rgba(255, 255, 255, 0.05);
+  --shell-canvas: #08090a;
+  /* Aus Linears Tab-Leiste gemessen: aktiv #1F1F21, inaktiv #151718;
+     Hover einen Hauch darueber (#191A1C), nicht auf der aktiven Flaeche. */
+  --tab-active: #1f1f21;
+  --tab-inactive: #151718;
+  --tab-hover: #191a1c;
+}
+
+/* Die Arbeitsflaeche (Editor + Ergebnisspalte) ist die einzige Karte mit
+   10er Ecke und einer Haarlinie. Der Rahmen liegt innen (border-box), damit
+   die Karte ihre Groesse nicht aendert. */
+.workspace-card {
+  border: 1px solid var(--workspace-card-line);
+  border-radius: var(--radius-card);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    /* Keine eigene Flaeche: der Canvas kommt vom <html>-Hintergrund, den
+       `themeBootScript()` vor dem ersten Paint setzt. Mit `bg-background`
+       hier malt der Browser vorher die hellen Tokens — genau der helle Blitz
+       beim Reload. */
+    @apply text-foreground;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Fokus: 1 Geraetepixel Akzent, ohne Offset, direkt auf der Kante.
+   Nur bei Tastatur; Mausklick zeigt keinen Ring. Ausserhalb jeder Layer,
+   damit weder Tailwind-Utilities noch der universelle Rahmen-Selektor
+   die Breite oder Farbe ueberschreiben. */
+:where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex],
+  [role="button"]
+):focus-visible {
+  outline: 1px solid var(--ring) !important;
+  outline-offset: 0 !important;
+  /* Kein Einblenden: der Ring steht sofort, sonst blitzt fuer 150 ms
+     die Textfarbe als Ring auf (transition-colors fasst outline-color mit). */
+  transition: none !important;
+}
+
+/* Bewegung ist Zierde: wer sie abbestellt, bekommt harte Wechsel. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Einzige Ausnahme von der Fokusregel: das Suchfeld der Palette. Sie wird
+   per Tastatur geoeffnet, also waere dort bei jedem Oeffnen ein Ring um das
+   Feld, den die Referenz nicht hat. Ueberall sonst bleibt der Ring. */
+[data-palette-input]:focus-visible {
+  outline: none !important;
+}
+
+/* Im Anlege-Fenster traegt kein Feld eine Linie (§6j): der Fokus liegt beim
+   Oeffnen schon im Titel, ein Ring waere ein Dauerzustand. */
+[data-composer-field]:focus-visible {
+  outline: none !important;
+}
+
+/* Tab-Leiste wie Linear/Chrome: die Tabs teilen sich die Breite, 220 oben,
+   darunter gleichmaessig kleiner bis 28. Unter 57 px aussen (41 px Inhalt)
+   bleibt nur das Icon stehen, der Titel faellt weg; Schliessen erscheint
+   beim Hover auf der Icon-Flaeche. */
+.quick-tab {
+  container-type: inline-size;
+}
+
+/* Schliessen liegt ueber dem Tab statt daneben: es ist nur im Hover da, soll
+   dem Titel aber die Breite nicht wegnehmen. */
+.quick-tab .tab-close {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+}
+
+@container (max-width: 41px) {
+  .tab-title {
+    display: none;
+  }
+
+  .quick-tab .tab-close {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    opacity: 0;
+  }
+
+  .quick-tab:hover .tab-close {
+    opacity: 1;
+  }
+
+  .quick-tab:hover .tab-icon {
+    opacity: 0;
+  }
+}
+
+
+/* Die Palettenfarbe als Daten-Attribut: kein Inline-Style in der
+   Komponente, nur ein Token-Name. */
+
+[data-tag-color="red"] {
+  --tag-hue: var(--tag-red);
+}
+
+[data-tag-color="orange"] {
+  --tag-hue: var(--tag-orange);
+}
+
+[data-tag-color="yellow"] {
+  --tag-hue: var(--tag-yellow);
+}
+
+[data-tag-color="green"] {
+  --tag-hue: var(--tag-green);
+}
+
+[data-tag-color="teal"] {
+  --tag-hue: var(--tag-teal);
+}
+
+[data-tag-color="blue"] {
+  --tag-hue: var(--tag-blue);
+}
+
+[data-tag-color="purple"] {
+  --tag-hue: var(--tag-purple);
+}
+
+[data-tag-color="pink"] {
+  --tag-hue: var(--tag-pink);
+}
+
+/* Tag-Chips: die Farbe kommt als `--tag-hue` aus dem Token-Set (kein
+   Roh-Hex in der Komponente), die Flaeche ist derselbe Ton bei 14 %. */
+.tag-chip {
+  background-color: color-mix(in srgb, var(--tag-hue) 14%, transparent);
+}
+
+.tag-dot {
+  background-color: var(--tag-hue);
+}
