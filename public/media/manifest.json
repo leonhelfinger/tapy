@@ -1,0 +1,164 @@
+{
+  "generatedAt": "2026-12-19T04:27:24.678Z",
+  "files": [
+    {
+      "file": "hero-en.webp",
+      "bytes": 64930,
+      "width": 2880,
+      "height": 1800,
+      "kind": "image"
+    },
+    {
+      "file": "hero-en.mp4",
+      "bytes": 95227,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "h264",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "hero-en.webm",
+      "bytes": 150519,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "vp9",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "card-1-en.webp",
+      "bytes": 25616,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-2-en.webp",
+      "bytes": 35882,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-3-en.webp",
+      "bytes": 36264,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-4-en.webp",
+      "bytes": 31732,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "hero-de.webp",
+      "bytes": 63958,
+      "width": 2880,
+      "height": 1800,
+      "kind": "image"
+    },
+    {
+      "file": "hero-de.mp4",
+      "bytes": 95324,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "h264",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "hero-de.webm",
+      "bytes": 147779,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "vp9",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "card-1-de.webp",
+      "bytes": 26784,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-2-de.webp",
+      "bytes": 33468,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-3-de.webp",
+      "bytes": 35474,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-4-de.webp",
+      "bytes": 32532,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "hero-zh.webp",
+      "bytes": 61888,
+      "width": 2880,
+      "height": 1800,
+      "kind": "image"
+    },
+    {
+      "file": "hero-zh.mp4",
+      "bytes": 92275,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "h264",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "hero-zh.webm",
+      "bytes": 142681,
+      "kind": "video",
+      "width": 2880,
+      "height": 1800,
+      "codec": "vp9",
+      "frameRate": "25/1",
+      "durationSeconds": 6.44,
+      "audioStreams": 0
+    },
+    {
+      "file": "card-1-zh.webp",
+      "bytes": 24198,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-2-zh.webp",
+      "bytes": 33284,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-3-zh.webp",
+      "bytes": 35432,
+      "width": 1536,
+      "height": 620
+    },
+    {
+      "file": "card-4-zh.webp",
+      "bytes": 30870,
+      "width": 1536,
+      "height": 620
+    }
+  ]
+}
