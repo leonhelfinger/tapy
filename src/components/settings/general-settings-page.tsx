@@ -28,6 +28,7 @@ import {
   triggerBackupDownload,
 } from "@/components/settings/backup-actions";
 import { SheetbooksOverviewCard } from "@/components/settings/sheetbooks-overview-card";
+import { NotebookSettingsSection } from "@/components/settings/notebook-settings-section";
 import {
   SelectOptionEntry,
   SettingsGroupSection,
@@ -148,6 +149,7 @@ export function GeneralSettingsPage({
         </SettingsGroupSection>
       )}
       <CloudSyncSettingsSection settings={settings} t={t} />
+      <NotebookSettingsSection />
       <SettingsGroupSection heading={t("settings.general.backupsHeading")}>
         <SettingsSwitchRow
           title={t("settings.general.autoBackupsTitle")}

@@ -38,6 +38,15 @@ export interface NotebookMetadataError {
   readonly message: string;
 }
 
+/** Adapter errors can mark themselves retryable (e.g. iCloud dataless file). */
+export function isRetryableNotebookError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { retryable?: unknown }).retryable === true
+  );
+}
+
 export type NotebookManifestParseResult =
   | { readonly ok: true; readonly manifest: NotebookManifest }
   | { readonly ok: false; readonly error: NotebookMetadataError };
@@ -215,7 +224,7 @@ export async function readNotebookManifest(
     return {
       ok: false,
       error: {
-        code: "read-error",
+        code: isRetryableNotebookError(error) ? "unavailable" : "read-error",
         message:
           error instanceof Error
             ? error.message
@@ -378,7 +387,7 @@ export async function readNotebookTombstones(
     return {
       ok: false,
       error: {
-        code: "read-error",
+        code: isRetryableNotebookError(error) ? "unavailable" : "read-error",
         message:
           error instanceof Error
             ? error.message

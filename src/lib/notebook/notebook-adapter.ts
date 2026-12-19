@@ -8,6 +8,7 @@ import {
 } from "@/lib/notebook/tapy-format";
 import {
   addNotebookTombstone,
+  isRetryableNotebookError,
   appendSheetHistory,
   buildConflictFileName,
   ConflictCopyInfo,
@@ -51,6 +52,8 @@ export interface NotebookDirEntry {
  * notebook-root-relative (root = ""). Future Tauri, File System Access and
  * IndexedDB adapters implement exactly this shape.
  */
+export type NotebookStorageAdapter = NotebookAdapter;
+
 export interface NotebookAdapter {
   readFile(path: string): Promise<string>;
   writeFileAtomic(path: string, content: string): Promise<void>;
@@ -334,6 +337,7 @@ export class MemoryNotebookAdapter implements NotebookAdapter {
 export type NotebookRepositoryErrorCode =
   | "manifest-unreadable"
   | "tombstones-unreadable"
+  | "unavailable"
   | "not-loaded"
   | "not-found"
   | "invalid-note"
@@ -482,7 +486,10 @@ export class NotebookRepository {
     const manifestResult = await readNotebookManifest(this.adapter);
     if (!manifestResult.ok) {
       this.lastLoadError = {
-        code: "manifest-unreadable",
+        code:
+          manifestResult.error.code === "unavailable"
+            ? "unavailable"
+            : "manifest-unreadable",
         message: manifestResult.error.message,
       };
       return { ok: false, error: this.lastLoadError };
@@ -490,7 +497,10 @@ export class NotebookRepository {
     const tombstonesResult = await readNotebookTombstones(this.adapter);
     if (!tombstonesResult.ok) {
       this.lastLoadError = {
-        code: "tombstones-unreadable",
+        code:
+          tombstonesResult.error.code === "unavailable"
+            ? "unavailable"
+            : "tombstones-unreadable",
         message: tombstonesResult.error.message,
       };
       return { ok: false, error: this.lastLoadError };
@@ -508,6 +518,7 @@ export class NotebookRepository {
       try {
         raw = await this.adapter.readFile(path);
       } catch (error) {
+        if (isRetryableNotebookError(error)) throw error;
         issues.push({ path, code: "read-error", message: errorMessage(error) });
         return;
       }
@@ -556,7 +567,7 @@ export class NotebookRepository {
       }
     } catch (error) {
       const failure: NotebookRepositoryError = {
-        code: "read-failed",
+        code: isRetryableNotebookError(error) ? "unavailable" : "read-failed",
         message: errorMessage(error),
       };
       this.lastLoadError = failure;
@@ -568,7 +579,7 @@ export class NotebookRepository {
       conflicts = await listConflictCopies(this.adapter);
     } catch (error) {
       const failure: NotebookRepositoryError = {
-        code: "read-failed",
+        code: isRetryableNotebookError(error) ? "unavailable" : "read-failed",
         message: errorMessage(error),
       };
       this.lastLoadError = failure;

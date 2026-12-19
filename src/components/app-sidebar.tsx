@@ -3,8 +3,13 @@
 import * as React from "react";
 import { FileTextIcon } from "lucide-react";
 import { SidebarWorkspaceHeader } from "@/components/sidebar/sidebar-brand";
+import { NotebookSidebarIndicator } from "@/components/notebook/notebook-sidebar-indicator";
 import { useTranslations } from "@/lib/settings-store";
-import { Sidebar, SidebarContent, SidebarHeader } from "@/components/ui/sidebar";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+} from "@/components/ui/sidebar";
 
 export interface AppSidebarProps {
   readonly isMySheetsActive: boolean;
@@ -34,6 +39,8 @@ export function AppSidebar(props: AppSidebarProps): React.JSX.Element {
           onOpenComposer={props.onOpenComposer}
         />
       </SidebarHeader>
+
+      <NotebookSidebarIndicator onOpenSettings={props.onOpenSettings} />
 
       <SidebarContent className="flex-1 overflow-hidden p-0">
         <nav aria-label={translations.mySheets} className="px-3 pt-1">

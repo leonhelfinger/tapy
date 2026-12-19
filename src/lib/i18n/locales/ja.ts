@@ -431,4 +431,47 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "結果列を折りたたむ",
   headerExpandResults: "結果列を展開する",
   headerCollapseResultsFull: "結果を折りたたむ（全幅）",
+
+  notebookTitle: "ノートブック",
+  notebookDescription:
+    "シートをこの Mac のフォルダー（iCloud ドライブを含む）に .tapy ファイルとして保存します。",
+  notebookDesktopOnly:
+    "ノートブックフォルダーは macOS デスクトップアプリで利用できます。",
+  notebookChooseFolder: "ノートブックフォルダを選択…",
+  notebookPendingExisting: "このフォルダーには既にノートブックがあります。",
+  notebookPendingEmpty:
+    "このフォルダーは空です。ワークスペースを移行するか、新しいノートブックを作成してください。",
+  notebookOpen: "ノートブックを開く",
+  notebookMigrate: "ワークスペースをここへ移行",
+  notebookCreateEmpty: "空のノートブックを作成",
+  notebookMigrateHint:
+    "シート、フォルダー、タグ、履歴、ゴミ箱をコピーします。ローカルデータはバックアップとして残ります。",
+  notebookActive: "ノートブック使用中",
+  notebookSwitchLocal: "ローカルストレージに切り替え",
+  notebookRelink: "フォルダーを再リンク…",
+  notebookRetry: "再試行",
+  notebookRelinkTitle: "ノートブックフォルダーを利用できません",
+  notebookRelinkDescription:
+    "フォルダーが移動、名前変更、または削除されました。再リンクするか、ローカルストレージに戻してください。",
+  notebookTemporaryTitle: "ノートブックが一時的に利用できません",
+  notebookTemporaryDescription:
+    "iCloud ドライブがこのフォルダーを利用可能にしていません。シートは変更されていません。しばらくしてから再試行してください。",
+  notebookMigrationFailed: "移行に失敗しました — 何も切り替わっていません。",
+  notebookMigrationFailedDescription:
+    "ローカルのワークスペースは変更されていません。再試行する前にバックアップをダウンロードしてください。",
+  notebookDownloadBackup: "バックアップをダウンロード",
+  notebookBackupSaved: "ローカルバックアップを保存済み",
+  notebookRestoreBackup: "ローカルバックアップを復元",
+  notebookClearBackup: "ローカルバックアップを消去",
+  notebookCheckNow: "今すぐ確認",
+  notebookConflictTitle: "ノートブックの競合",
+  notebookConflictDescription:
+    "別のウィンドウまたはデバイスがこのシートを変更しました。あなたの版は別に保存されました。",
+  notebookConflictView: "表示",
+  notebookConflictKeepMine: "自分の版を保持",
+  notebookConflictUseCopy: "コピーを使用",
+  notebookConflictArchive: "アーカイブ",
+  notebookConflictPreviewTitle: "競合コピー",
+  notebookConflictArchived: "競合をアーカイブしました",
+  notebookConflictFailed: "競合を解決できませんでした。",
 };

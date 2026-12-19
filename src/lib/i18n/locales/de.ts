@@ -446,4 +446,48 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Ergebnisspalte einklappen",
   headerExpandResults: "Ergebnisspalte ausklappen",
   headerCollapseResultsFull: "Ergebnisspalte einklappen (Vollbild)",
+
+  notebookTitle: "Notizbuch",
+  notebookDescription:
+    "Speichere Sheets als .tapy-Dateien in einem Ordner auf diesem Mac, auch in iCloud Drive.",
+  notebookDesktopOnly:
+    "Notizbuchordner sind in der macOS-Desktop-App verfügbar.",
+  notebookChooseFolder: "Notizbuchordner wählen…",
+  notebookPendingExisting: "Dieser Ordner enthält bereits ein Notizbuch.",
+  notebookPendingEmpty:
+    "Dieser Ordner ist leer. Migriere deinen Arbeitsbereich oder erstelle ein neues Notizbuch.",
+  notebookOpen: "Notizbuch öffnen",
+  notebookMigrate: "Arbeitsbereich hierher migrieren",
+  notebookCreateEmpty: "Leeres Notizbuch erstellen",
+  notebookMigrateHint:
+    "Kopiert Sheets, Ordner, Tags, Verlauf und Papierkorb. Die lokalen Daten bleiben gesichert.",
+  notebookActive: "Notizbuch aktiv",
+  notebookSwitchLocal: "Zu lokalem Speicher wechseln",
+  notebookRelink: "Ordner neu verknüpfen…",
+  notebookRetry: "Erneut versuchen",
+  notebookRelinkTitle: "Notizbuchordner nicht verfügbar",
+  notebookRelinkDescription:
+    "Der Ordner wurde verschoben, umbenannt oder gelöscht. Verknüpfe ihn neu oder wechsle zurück zum lokalen Speicher.",
+  notebookTemporaryTitle: "Notizbuch vorübergehend nicht verfügbar",
+  notebookTemporaryDescription:
+    "iCloud Drive hat diesen Ordner noch nicht bereitgestellt. Deine Sheets sind unverändert – versuche es gleich noch einmal.",
+  notebookMigrationFailed:
+    "Migration fehlgeschlagen – nichts wurde umgestellt.",
+  notebookMigrationFailedDescription:
+    "Dein lokaler Arbeitsbereich ist unverändert. Lade vor einem neuen Versuch eine Sicherung herunter.",
+  notebookDownloadBackup: "Sicherung herunterladen",
+  notebookBackupSaved: "Lokale Sicherung gespeichert",
+  notebookRestoreBackup: "Lokale Sicherung wiederherstellen",
+  notebookClearBackup: "Lokale Sicherung löschen",
+  notebookCheckNow: "Jetzt prüfen",
+  notebookConflictTitle: "Notizbuch-Konflikt",
+  notebookConflictDescription:
+    "Ein anderes Fenster oder Gerät hat dieses Sheet geändert. Deine Version wurde separat gespeichert.",
+  notebookConflictView: "Ansehen",
+  notebookConflictKeepMine: "Meine behalten",
+  notebookConflictUseCopy: "Kopie verwenden",
+  notebookConflictArchive: "Archivieren",
+  notebookConflictPreviewTitle: "Konfliktkopie",
+  notebookConflictArchived: "Konflikt archiviert",
+  notebookConflictFailed: "Der Konflikt konnte nicht gelöst werden.",
 };

@@ -443,4 +443,47 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Ciutkan kolom hasil",
   headerExpandResults: "Luaskan kolom hasil",
   headerCollapseResultsFull: "Ciutkan hasil (lebar penuh)",
+
+  notebookTitle: "Buku catatan",
+  notebookDescription:
+    "Simpan lembar sebagai file .tapy di folder Mac ini, termasuk iCloud Drive.",
+  notebookDesktopOnly:
+    "Folder buku catatan tersedia di aplikasi desktop macOS.",
+  notebookChooseFolder: "Pilih folder buku catatan…",
+  notebookPendingExisting: "Folder ini sudah berisi buku catatan.",
+  notebookPendingEmpty:
+    "Folder ini kosong. Migrasikan ruang kerja atau buat buku catatan baru.",
+  notebookOpen: "Buka buku catatan",
+  notebookMigrate: "Migrasikan ruang kerja ke sini",
+  notebookCreateEmpty: "Buat buku catatan kosong",
+  notebookMigrateHint:
+    "Menyalin lembar, folder, tag, riwayat, dan sampah. Data lokal tetap dicadangkan.",
+  notebookActive: "Buku catatan aktif",
+  notebookSwitchLocal: "Beralih ke penyimpanan lokal",
+  notebookRelink: "Tautkan ulang folder…",
+  notebookRetry: "Coba lagi",
+  notebookRelinkTitle: "Folder buku catatan tidak tersedia",
+  notebookRelinkDescription:
+    "Folder dipindahkan, diganti namanya, atau dihapus. Tautkan ulang, atau beralih kembali ke penyimpanan lokal.",
+  notebookTemporaryTitle: "Buku catatan sementara tidak tersedia",
+  notebookTemporaryDescription:
+    "iCloud Drive belum menyediakan folder ini. Lembar Anda tidak berubah — coba lagi sebentar lagi.",
+  notebookMigrationFailed: "Migrasi gagal — tidak ada yang dialihkan.",
+  notebookMigrationFailedDescription:
+    "Ruang kerja lokal Anda tidak berubah. Unduh cadangan sebelum mencoba lagi.",
+  notebookDownloadBackup: "Unduh cadangan",
+  notebookBackupSaved: "Cadangan lokal disimpan",
+  notebookRestoreBackup: "Pulihkan cadangan lokal",
+  notebookClearBackup: "Hapus cadangan lokal",
+  notebookCheckNow: "Periksa sekarang",
+  notebookConflictTitle: "Konflik buku catatan",
+  notebookConflictDescription:
+    "Jendela atau perangkat lain mengubah lembar ini. Versi Anda disimpan terpisah.",
+  notebookConflictView: "Lihat",
+  notebookConflictKeepMine: "Pertahankan milik saya",
+  notebookConflictUseCopy: "Gunakan salinan",
+  notebookConflictArchive: "Arsipkan",
+  notebookConflictPreviewTitle: "Salinan konflik",
+  notebookConflictArchived: "Konflik diarsipkan",
+  notebookConflictFailed: "Tidak dapat menyelesaikan konflik.",
 };

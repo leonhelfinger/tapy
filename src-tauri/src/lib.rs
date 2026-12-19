@@ -1,5 +1,6 @@
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{Emitter, Manager};
+use tauri_plugin_fs::FsExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 #[tauri::command]
@@ -154,13 +155,29 @@ fn open_external(url: String) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+/// Allows the user-selected notebook folder (and its recursive contents) in
+/// the fs plugin's runtime scope. The folder is chosen through the native
+/// dialog or restored from the persisted path; no static filesystem path scope
+/// is granted, so every notebook folder needs this runtime allowance.
+#[tauri::command]
+fn allow_notebook_folder(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    let candidate = std::path::Path::new(&path);
+    if !candidate.is_absolute() {
+        return Err("notebook folder path must be absolute".to_string());
+    }
+    app.fs_scope()
+        .allow_directory(candidate, true)
+        .map_err(|error| error.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![save_file_native, system_info, open_external])
+        .invoke_handler(tauri::generate_handler![save_file_native, system_info, open_external, allow_notebook_folder])
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
