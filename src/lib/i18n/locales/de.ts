@@ -490,4 +490,25 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Konfliktkopie",
   notebookConflictArchived: "Konflikt archiviert",
   notebookConflictFailed: "Der Konflikt konnte nicht gelöst werden.",
+
+  notebookFsaDescription:
+    "Speichere Sheets als .tapy-Dateien in einem Ordner auf diesem Gerät über die File System Access API. Du kannst ein Notizbuch-ZIP exportieren oder importieren.",
+  notebookFallbackDescription:
+    "Dieser Browser hat keinen Ordnerzugriff. Notizbücher werden nur in diesem Browser gespeichert – nicht synchronisiert. Exportiere ein ZIP zur Sicherung oder zum Umzug.",
+  notebookStoredInBrowser: "Im Browser gespeichert · nicht synchronisiert",
+  notebookReconnectTitle: "Ordner erneut verbinden",
+  notebookReconnectDescription:
+    "Dieser Browser benötigt erneut die Berechtigung für den Notizbuchordner. Deine Sheets sind sicher – verbinde den Ordner erneut, um weiter zu synchronisieren.",
+  notebookReconnect: "Ordner erneut verbinden",
+  notebookOpenBrowserNotebook: "Browser-Notizbuch öffnen",
+  notebookMigrateBrowser: "Arbeitsbereich in Browser-Speicher migrieren",
+  notebookCreateBrowser: "Leeres Browser-Notizbuch erstellen",
+  notebookExportZip: "Notizbuch exportieren (.zip)",
+  notebookImportZip: "Notizbuch importieren (.zip)",
+  notebookImportHint:
+    "Beim Importieren wird ein Browser-Notizbuch erstellt und ein bereits im Browser gespeichertes Notizbuch ersetzt. Ordner-Notizbücher bleiben unverändert.",
+  notebookImportSuccess: "Notizbuch importiert",
+  notebookImportFailed:
+    "Import fehlgeschlagen – vorhandene Daten wurden nicht geändert.",
+  notebookZipFailed: "Das Notizbuch konnte nicht exportiert werden.",
 };

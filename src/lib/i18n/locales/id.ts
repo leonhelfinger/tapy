@@ -486,4 +486,24 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Salinan konflik",
   notebookConflictArchived: "Konflik diarsipkan",
   notebookConflictFailed: "Tidak dapat menyelesaikan konflik.",
+
+  notebookFsaDescription:
+    "Simpan lembar sebagai file .tapy di folder perangkat ini menggunakan File System Access API. Anda juga dapat mengekspor atau mengimpor ZIP buku catatan.",
+  notebookFallbackDescription:
+    "Browser ini tidak memiliki akses folder. Buku catatan disimpan hanya di browser ini — tidak disinkronkan. Ekspor ZIP untuk mencadangkan atau memindahkannya.",
+  notebookStoredInBrowser: "Disimpan di browser · tidak disinkronkan",
+  notebookReconnectTitle: "Sambungkan ulang folder",
+  notebookReconnectDescription:
+    "Browser ini memerlukan izin lagi untuk menggunakan folder buku catatan. Lembar Anda aman; sambungkan ulang untuk melanjutkan sinkronisasi.",
+  notebookReconnect: "Sambungkan ulang folder",
+  notebookOpenBrowserNotebook: "Buka buku catatan browser",
+  notebookMigrateBrowser: "Migrasikan ruang kerja ke penyimpanan browser",
+  notebookCreateBrowser: "Buat buku catatan browser kosong",
+  notebookExportZip: "Ekspor buku catatan (.zip)",
+  notebookImportZip: "Impor buku catatan (.zip)",
+  notebookImportHint:
+    "Impor membuat buku catatan yang disimpan di browser dan mengganti buku catatan browser yang ada. Buku catatan di folder tidak diubah.",
+  notebookImportSuccess: "Buku catatan diimpor",
+  notebookImportFailed: "Impor gagal — data yang ada tidak diubah.",
+  notebookZipFailed: "Tidak dapat mengekspor buku catatan.",
 };

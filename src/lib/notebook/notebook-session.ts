@@ -13,11 +13,11 @@ import {
 import type { TombstoneRecord } from "@/hooks/sheets/sheets-types";
 import {
   NotebookRepository,
+  type LoadedNotebook,
   type NotebookAdapter,
   type NotebookRepositoryError,
 } from "@/lib/notebook/notebook-adapter";
 import {
-  parseNotebookManifest,
   writeNotebookManifest,
   type ConflictCopyInfo,
   type NotebookHistoryEntry,
@@ -31,13 +31,36 @@ import {
 import {
   NotebookFolderMonitor,
   type NotebookFolderMonitorResult,
-} from "@/lib/notebook/tauri-notebook-adapter";
+} from "@/lib/notebook/notebook-folder-monitor";
 import {
   allowTauriNotebookFolder,
   createTauriNotebookAdapter,
-  isTauriNotebookRuntime,
   pickNotebookFolder,
 } from "@/lib/notebook/tauri-notebook-adapter";
+import {
+  createFsaNotebookAdapter,
+  forgetPersistedFsaNotebookHandle,
+  loadPersistedFsaNotebookHandle,
+  persistFsaNotebookHandle,
+  pickFsaNotebookFolder,
+  queryFsaPermission,
+  requestFsaPermission,
+  type FsaDirectoryHandleLike,
+} from "@/lib/notebook/fsa-notebook-adapter";
+import {
+  createIndexedDbNotebookAdapter,
+  hasIndexedDbNotebook,
+  replaceIndexedDbNotebook,
+} from "@/lib/notebook/web-fallback-notebook";
+import {
+  detectNotebookRuntimeCapabilities,
+  type NotebookRuntimeKind,
+} from "@/lib/notebook/notebook-runtime";
+import {
+  buildNotebookZipFileName,
+  exportNotebookZip,
+  parseNotebookZip,
+} from "@/lib/notebook/notebook-zip";
 import {
   createEmptyNotebook,
   runNotebookMigration,
@@ -55,18 +78,33 @@ import {
 export const NOTEBOOK_CONFIG_KEY = "tapy.notebook.config.v1";
 export const NOTEBOOK_LOCAL_BACKUP_KEY = "tapy.notebook.local-backup.v1";
 
+export type NotebookBackendKind = "tauri" | "fsa" | "indexeddb";
+export type NotebookRuntimeState = "unknown" | NotebookRuntimeKind;
+
 export type NotebookSessionPhase =
-  "local" | "pending-folder" | "opening" | "active" | "relink" | "unavailable";
+  | "local"
+  | "pending-folder"
+  | "opening"
+  | "active"
+  | "relink"
+  | "reconnect"
+  | "unavailable";
 
 export interface NotebookSessionState {
+  /** Web runtime capability (Tauri / File System Access / IndexedDB fallback). */
+  readonly runtime: NotebookRuntimeState;
   readonly supported: boolean;
   readonly initialized: boolean;
   readonly phase: NotebookSessionPhase;
+  /** Storage actually backing the active or recovering notebook. */
+  readonly backend: NotebookBackendKind | null;
   readonly folderPath: string | null;
   readonly folderName: string | null;
   readonly pendingFolderPath: string | null;
   readonly pendingFolderName: string | null;
+  readonly pendingBackend: NotebookBackendKind | null;
   readonly pendingHasManifest: boolean | null;
+  readonly browserNotebookAvailable: boolean;
   readonly busy: boolean;
   readonly error: string | null;
   readonly retryable: boolean;
@@ -76,7 +114,8 @@ export interface NotebookSessionState {
 }
 
 interface NotebookConfig {
-  readonly folderPath: string;
+  readonly kind: NotebookBackendKind;
+  readonly folderPath?: string;
   readonly folderName: string;
   readonly activatedAt: number;
   readonly lastOpenedAt: number;
@@ -91,14 +130,18 @@ interface NotebookLocalBackup {
 }
 
 const INITIAL_STATE: NotebookSessionState = {
+  runtime: "unknown",
   supported: false,
   initialized: false,
   phase: "local",
+  backend: null,
   folderPath: null,
   folderName: null,
   pendingFolderPath: null,
   pendingFolderName: null,
+  pendingBackend: null,
   pendingHasManifest: null,
+  browserNotebookAvailable: false,
   busy: false,
   error: null,
   retryable: false,
@@ -114,6 +157,11 @@ let initialized = false;
 let activeAdapter: NotebookAdapter | null = null;
 let activeRepository: NotebookRepository | null = null;
 let activeMonitor: NotebookFolderMonitor | null = null;
+let activeBackend: NotebookBackendKind | null = null;
+let currentFsaHandle: FsaDirectoryHandleLike | null = null;
+let pendingTauriPath: string | null = null;
+let pendingFsaHandle: FsaDirectoryHandleLike | null = null;
+let fsaFocusListenerInstalled = false;
 let unsubscribeStore: (() => void) | null = null;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let syncInFlight: Promise<void> | null = null;
@@ -171,37 +219,67 @@ function readConfig(): NotebookConfig | null {
   try {
     const raw = window.localStorage.getItem(NOTEBOOK_CONFIG_KEY);
     if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed !== "object" ||
-      parsed === null ||
-      typeof (parsed as NotebookConfig).folderPath !== "string" ||
-      (parsed as NotebookConfig).folderPath.length === 0
-    ) {
-      return null;
-    }
-    const config = parsed as NotebookConfig;
+    const parsed = JSON.parse(raw) as Partial<NotebookConfig> & {
+      kind?: unknown;
+    };
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const legacyPath =
+      typeof parsed.folderPath === "string" && parsed.folderPath.length > 0
+        ? parsed.folderPath
+        : null;
+    const rawKind = parsed.kind;
+    const kind: NotebookBackendKind | null =
+      rawKind === "tauri" || rawKind === "fsa" || rawKind === "indexeddb"
+        ? rawKind
+        : legacyPath
+          ? "tauri"
+          : null;
+    if (!kind) return null;
+    if (kind === "tauri" && !legacyPath) return null;
+    const folderName =
+      typeof parsed.folderName === "string" && parsed.folderName.length > 0
+        ? parsed.folderName
+        : kind === "tauri" && legacyPath
+          ? folderNameFromPath(legacyPath)
+          : kind === "indexeddb"
+            ? "Browser Notebook"
+            : "";
+    if (!folderName) return null;
     return {
-      folderPath: config.folderPath,
-      folderName: config.folderName || folderNameFromPath(config.folderPath),
-      activatedAt: config.activatedAt || Date.now(),
-      lastOpenedAt: config.lastOpenedAt || Date.now(),
+      kind,
+      ...(kind === "tauri" && legacyPath ? { folderPath: legacyPath } : {}),
+      folderName,
+      activatedAt:
+        typeof parsed.activatedAt === "number"
+          ? parsed.activatedAt
+          : Date.now(),
+      lastOpenedAt:
+        typeof parsed.lastOpenedAt === "number"
+          ? parsed.lastOpenedAt
+          : Date.now(),
     };
   } catch {
     return null;
   }
 }
 
-function writeConfig(path: string): void {
+function writeConfig(config: {
+  readonly kind: NotebookBackendKind;
+  readonly folderPath?: string | null;
+  readonly folderName: string;
+}): void {
   if (!hasWindow()) return;
   const previous = readConfig();
-  const config: NotebookConfig = {
-    folderPath: path,
-    folderName: folderNameFromPath(path),
+  const next: NotebookConfig = {
+    kind: config.kind,
+    ...(config.kind === "tauri" && config.folderPath
+      ? { folderPath: config.folderPath }
+      : {}),
+    folderName: config.folderName,
     activatedAt: previous?.activatedAt ?? Date.now(),
     lastOpenedAt: Date.now(),
   };
-  window.localStorage.setItem(NOTEBOOK_CONFIG_KEY, JSON.stringify(config));
+  window.localStorage.setItem(NOTEBOOK_CONFIG_KEY, JSON.stringify(next));
 }
 
 function clearConfig(): void {
@@ -241,6 +319,13 @@ function errorMessage(error: unknown): string {
 
 function saveLocalBackupSnapshot(): boolean {
   if (!hasWindow()) return false;
+  // First backup wins: opening/migrating/importing later never overwrites the
+  // pre-migration local snapshot. Only an explicit Clear Local Backup removes
+  // it, after which a later switch may capture a fresh snapshot.
+  if (hasLocalBackup()) {
+    patchState({ localBackupAvailable: true });
+    return true;
+  }
   try {
     const backup: NotebookLocalBackup = {
       version: 1,
@@ -294,6 +379,7 @@ function stopActiveSession(): void {
   pendingMonitorHandling = null;
   activeAdapter = null;
   activeRepository = null;
+  activeBackend = null;
   knownNotes = new Map();
   knownHistoryIds = new Map();
   knownManifest = null;
@@ -345,47 +431,91 @@ async function syncSheetHistory(
   knownHistoryIds.set(sheet.id, known);
 }
 
+interface NotebookActivationSource {
+  readonly backend: NotebookBackendKind;
+  readonly adapter: NotebookAdapter;
+  readonly folderName: string;
+  readonly folderPath: string | null;
+  readonly fsaHandle?: FsaDirectoryHandleLike;
+}
+
 function handleActivationFailure(
   error: NotebookRepositoryError,
-  path: string
+  source: Pick<
+    NotebookActivationSource,
+    "backend" | "folderName" | "folderPath" | "fsaHandle"
+  >
 ): void {
   const retryable = error.code === "unavailable";
   const relink =
     error.code === "manifest-unreadable" ||
     error.code === "tombstones-unreadable" ||
     error.code === "read-failed";
+  let phase: NotebookSessionPhase = "unavailable";
+  if (retryable) phase = source.backend === "fsa" ? "reconnect" : "unavailable";
+  else if (relink && source.backend !== "indexeddb") phase = "relink";
+  if (source.backend === "fsa" && source.fsaHandle) {
+    currentFsaHandle = source.fsaHandle;
+  }
   patchState({
-    phase: retryable ? "unavailable" : relink ? "relink" : "unavailable",
+    phase,
     busy: false,
     error: error.message,
     retryable,
-    folderPath: path,
-    folderName: folderNameFromPath(path),
+    backend: source.backend,
+    folderPath: source.folderPath,
+    folderName: source.folderName,
   });
 }
 
-async function activateNotebook(
-  path: string,
+function startActiveMonitor(
+  adapter: NotebookAdapter,
+  seedNotebook: LoadedNotebook
+): void {
+  const generation = ++monitorGeneration;
+  const monitorRepository = new NotebookRepository(adapter, {
+    deviceId: getDeviceId(),
+    now: () => Date.now(),
+  });
+  const monitor = new NotebookFolderMonitor(monitorRepository, {
+    intervalMs: 12_000,
+    onResult: (result) => {
+      if (generation !== monitorGeneration) return;
+      const handled = handleMonitorResult(result);
+      pendingMonitorHandling = handled;
+      void handled.finally(() => {
+        if (pendingMonitorHandling === handled) {
+          pendingMonitorHandling = null;
+        }
+      });
+    },
+  });
+  activeMonitor = monitor;
+  monitor.seed(seedNotebook);
+  monitor.start();
+}
+
+async function activateSource(
+  source: NotebookActivationSource,
   options: { preserveBackup: boolean }
 ): Promise<void> {
   patchState({
     busy: true,
     error: null,
     retryable: false,
-    phase: state.phase === "active" ? "opening" : "opening",
-    folderPath: path,
-    folderName: folderNameFromPath(path),
+    phase: "opening",
+    backend: source.backend,
+    folderPath: source.folderPath,
+    folderName: source.folderName,
   });
   try {
-    await allowTauriNotebookFolder(path);
-    const adapter = createTauriNotebookAdapter({ rootPath: path });
-    const repository = new NotebookRepository(adapter, {
+    const repository = new NotebookRepository(source.adapter, {
       deviceId: getDeviceId(),
       now: () => Date.now(),
     });
     const loaded = await repository.loadNotebook();
     if (!loaded.ok) {
-      handleActivationFailure(loaded.error, path);
+      handleActivationFailure(loaded.error, source);
       return;
     }
     if (!options.preserveBackup) {
@@ -411,10 +541,15 @@ async function activateNotebook(
       previous
     );
 
+    if (source.backend === "fsa" && source.fsaHandle) {
+      await persistFsaNotebookHandle(source.fsaHandle);
+    }
+
     stopActiveSession();
     recordKnownHistories(histories);
-    activeAdapter = adapter;
+    activeAdapter = source.adapter;
     activeRepository = repository;
+    activeBackend = source.backend;
     knownManifest = loaded.notebook.manifest;
     knownNotes = new Map(
       [...loaded.notebook.notes, ...loaded.notebook.trashedNotes].map(
@@ -434,62 +569,158 @@ async function activateNotebook(
     } finally {
       applyingNotebook = false;
     }
-    writeConfig(path);
-    const generation = ++monitorGeneration;
-    // A separate repository for polling keeps the active repository's
-    // baseline intact while local changes are pending. That way the next
-    // local save compares against the last synced snapshot and produces a
-    // conflict copy instead of silently overwriting an external change.
-    const monitorRepository = new NotebookRepository(adapter, {
-      deviceId: getDeviceId(),
-      now: () => Date.now(),
+    if (source.backend === "fsa" && source.fsaHandle) {
+      currentFsaHandle = source.fsaHandle;
+    }
+    writeConfig({
+      kind: source.backend,
+      folderPath: source.folderPath,
+      folderName: source.folderName,
     });
-    const monitor = new NotebookFolderMonitor(monitorRepository, {
-      intervalMs: 12_000,
-      onResult: (result) => {
-        if (generation !== monitorGeneration) return;
-        const handled = handleMonitorResult(result);
-        pendingMonitorHandling = handled;
-        void handled.finally(() => {
-          if (pendingMonitorHandling === handled) {
-            pendingMonitorHandling = null;
-          }
-        });
-      },
-    });
-    activeMonitor = monitor;
-    monitor.seed(loaded.notebook);
-    monitor.start();
+    pendingTauriPath = null;
+    pendingFsaHandle = null;
+    startActiveMonitor(source.adapter, loaded.notebook);
     unsubscribeStore = subscribeToStore(() => {
       if (!applyingNotebook) queueNotebookSync();
     });
     patchState({
       phase: "active",
-      folderPath: path,
-      folderName: folderNameFromPath(path),
+      backend: source.backend,
+      folderPath: source.folderPath,
+      folderName: source.folderName,
       pendingFolderPath: null,
       pendingFolderName: null,
+      pendingBackend: null,
       pendingHasManifest: null,
       busy: false,
       error: null,
       retryable: false,
       conflicts: loaded.notebook.conflicts,
       localBackupAvailable: hasLocalBackup(),
+      browserNotebookAvailable:
+        source.backend === "indexeddb" ? true : state.browserNotebookAvailable,
       lastCheckedAt: Date.now(),
     });
   } catch (error) {
-    const fallback: NotebookRepositoryError = {
-      code: isRetryableError(error) ? "unavailable" : "read-failed",
-      message: errorMessage(error),
-    };
-    handleActivationFailure(fallback, path);
+    handleActivationFailure(
+      {
+        code: isRetryableError(error) ? "unavailable" : "read-failed",
+        message: errorMessage(error),
+      },
+      source
+    );
   }
+}
+
+async function activateTauriPath(
+  path: string,
+  options: { preserveBackup: boolean }
+): Promise<void> {
+  try {
+    await allowTauriNotebookFolder(path);
+    const adapter = createTauriNotebookAdapter({ rootPath: path });
+    await activateSource(
+      {
+        backend: "tauri",
+        adapter,
+        folderName: folderNameFromPath(path),
+        folderPath: path,
+      },
+      options
+    );
+  } catch (error) {
+    patchState({
+      phase: isRetryableError(error) ? "unavailable" : "relink",
+      busy: false,
+      error: errorMessage(error),
+      retryable: isRetryableError(error),
+      backend: "tauri",
+      folderPath: path,
+      folderName: folderNameFromPath(path),
+    });
+  }
+}
+
+async function activateFsaHandle(
+  handle: FsaDirectoryHandleLike,
+  options: { preserveBackup: boolean }
+): Promise<void> {
+  const folderName = handle.name || state.folderName || "Notebook";
+  currentFsaHandle = handle;
+  const permission = await queryFsaPermission(handle);
+  if (permission !== "granted") {
+    enterFsaReconnect(handle);
+    return;
+  }
+  const adapter = createFsaNotebookAdapter({ rootHandle: handle });
+  await activateSource(
+    {
+      backend: "fsa",
+      adapter,
+      folderName,
+      folderPath: null,
+      fsaHandle: handle,
+    },
+    options
+  );
+}
+
+async function activateIndexedDb(options: {
+  preserveBackup: boolean;
+}): Promise<void> {
+  await activateSource(
+    {
+      backend: "indexeddb",
+      adapter: createIndexedDbNotebookAdapter(),
+      folderName: "Browser Notebook",
+      folderPath: null,
+    },
+    options
+  );
+}
+
+/**
+ * Permission was lost or a reload needs a new grant. Keep the current
+ * workspace/local edits intact, pause polling, and show the reconnect banner.
+ */
+function enterFsaReconnect(
+  handle: FsaDirectoryHandleLike | null,
+  message: string | null = null
+): void {
+  if (handle) currentFsaHandle = handle;
+  monitorGeneration++;
+  activeMonitor?.stop();
+  activeMonitor = null;
+  pendingMonitorHandling = null;
+  if (syncTimer !== null) {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+  }
+  patchState({
+    phase: "reconnect",
+    backend: "fsa",
+    folderPath: null,
+    folderName: handle?.name || state.folderName || "Notebook",
+    retryable: true,
+    error: message,
+    busy: false,
+  });
 }
 
 async function handleMonitorResult(
   result: NotebookFolderMonitorResult
 ): Promise<void> {
+  // Reconnect invalidates the monitor generation and pauses polling; a poll
+  // that was already in flight must not flip the reconnect banner back.
+  if (state.phase === "reconnect") return;
   if (result.status === "unavailable") {
+    if (state.backend === "fsa") {
+      enterFsaReconnect(
+        currentFsaHandle,
+        result.message ?? "Folder permission is required to reconnect."
+      );
+      return;
+    }
     patchState({
       phase: "unavailable",
       retryable: true,
@@ -502,7 +733,7 @@ async function handleMonitorResult(
       result.code === "manifest-unreadable" ||
       result.code === "tombstones-unreadable";
     patchState({
-      phase: relink ? "relink" : "unavailable",
+      phase: relink && state.backend !== "indexeddb" ? "relink" : "unavailable",
       retryable: false,
       error: result.message ?? "Notebook folder could not be read",
     });
@@ -604,7 +835,7 @@ function hasLocalDifferences(): boolean {
 }
 
 function queueNotebookSync(): void {
-  if (!activeRepository) return;
+  if (!activeRepository || state.phase === "reconnect") return;
   if (syncTimer !== null) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
     syncTimer = null;
@@ -636,6 +867,10 @@ async function runNotebookSync(): Promise<void> {
 }
 
 function handleSyncError(error: NotebookRepositoryError): void {
+  if (error.code === "unavailable" && state.backend === "fsa") {
+    enterFsaReconnect(currentFsaHandle, error.message);
+    return;
+  }
   patchState({
     error: error.message,
     retryable: error.code === "unavailable",
@@ -842,26 +1077,154 @@ async function performNotebookSync(): Promise<void> {
   if (conflictChanged) await refreshConflicts();
 }
 
-/** Initializes the session (idempotent): reopens the persisted folder on Tauri launch. */
+interface PendingNotebookSource {
+  readonly backend: "tauri" | "fsa";
+  readonly adapter: NotebookAdapter;
+  readonly folderName: string;
+  readonly folderPath: string | null;
+  readonly fsaHandle?: FsaDirectoryHandleLike;
+}
+
+async function resolvePendingSource(): Promise<PendingNotebookSource> {
+  if (state.pendingBackend === "fsa" && pendingFsaHandle) {
+    return {
+      backend: "fsa",
+      adapter: createFsaNotebookAdapter({ rootHandle: pendingFsaHandle }),
+      folderName:
+        pendingFsaHandle.name || state.pendingFolderName || "Notebook",
+      folderPath: null,
+      fsaHandle: pendingFsaHandle,
+    };
+  }
+  const path = pendingTauriPath ?? state.pendingFolderPath;
+  if (!path) throw new Error("No Notebook folder is selected.");
+  await allowTauriNotebookFolder(path);
+  return {
+    backend: "tauri",
+    adapter: createTauriNotebookAdapter({ rootPath: path }),
+    folderName: folderNameFromPath(path),
+    folderPath: path,
+  };
+}
+
+async function activatePendingSource(
+  source: PendingNotebookSource,
+  options: { preserveBackup: boolean }
+): Promise<void> {
+  if (source.backend === "fsa" && source.fsaHandle) {
+    await activateFsaHandle(source.fsaHandle, options);
+  } else if (source.folderPath) {
+    await activateTauriPath(source.folderPath, options);
+  }
+}
+
+async function refreshBrowserNotebookAvailability(): Promise<void> {
+  if (state.runtime === "tauri" || typeof window === "undefined") return;
+  try {
+    const available = await hasIndexedDbNotebook();
+    patchState({ browserNotebookAvailable: available });
+  } catch {
+    patchState({ browserNotebookAvailable: false });
+  }
+}
+
+function installFsaFocusListener(): void {
+  if (fsaFocusListenerInstalled || typeof window === "undefined") return;
+  fsaFocusListenerInstalled = true;
+  window.addEventListener("focus", () => {
+    if (state.backend !== "fsa" || state.busy || !currentFsaHandle) return;
+    if (state.phase !== "active" && state.phase !== "unavailable") return;
+    const handle = currentFsaHandle;
+    void (async () => {
+      const permission = await queryFsaPermission(handle);
+      if (permission !== "granted" && state.backend === "fsa") {
+        enterFsaReconnect(handle);
+      }
+    })();
+  });
+}
+
+async function restoreFsaFromConfig(config: NotebookConfig): Promise<void> {
+  patchState({
+    phase: "opening",
+    backend: "fsa",
+    folderPath: null,
+    folderName: config.folderName,
+    busy: true,
+    error: null,
+    retryable: false,
+  });
+  const handle = await loadPersistedFsaNotebookHandle();
+  if (!handle) {
+    patchState({
+      phase: "relink",
+      backend: "fsa",
+      folderPath: null,
+      folderName: config.folderName,
+      busy: false,
+      error: "The saved folder handle is missing. Re-link the folder.",
+      retryable: false,
+    });
+    return;
+  }
+  currentFsaHandle = handle;
+  const permission = await queryFsaPermission(handle);
+  if (permission !== "granted") {
+    patchState({
+      phase: "reconnect",
+      backend: "fsa",
+      folderPath: null,
+      folderName: handle.name || config.folderName,
+      busy: false,
+      error: null,
+      retryable: true,
+    });
+    return;
+  }
+  await activateFsaHandle(handle, { preserveBackup: true });
+}
+
+/** Initializes the session (idempotent): picks the runtime and reopens stored data. */
 export async function initializeNotebookSession(): Promise<void> {
   if (initialized || typeof window === "undefined") return;
   initialized = true;
-  const supported = isTauriNotebookRuntime();
+  const runtime = detectNotebookRuntimeCapabilities().kind;
   patchState({
-    supported,
+    runtime,
+    supported: true,
     initialized: true,
     localBackupAvailable: hasLocalBackup(),
   });
-  if (!supported) return;
+  if (runtime === "tauri") {
+    const config = readConfig();
+    if (!config || config.kind !== "tauri" || !config.folderPath) return;
+    patchState({
+      phase: "opening",
+      backend: "tauri",
+      folderPath: config.folderPath,
+      folderName: config.folderName,
+      busy: true,
+    });
+    await activateTauriPath(config.folderPath, { preserveBackup: true });
+    return;
+  }
+
+  installFsaFocusListener();
+  await refreshBrowserNotebookAvailability();
   const config = readConfig();
   if (!config) return;
-  patchState({
-    phase: "opening",
-    folderPath: config.folderPath,
-    folderName: config.folderName,
-    busy: true,
-  });
-  await activateNotebook(config.folderPath, { preserveBackup: true });
+  if (config.kind === "indexeddb") {
+    if (await hasIndexedDbNotebook()) {
+      await activateIndexedDb({ preserveBackup: true });
+    } else {
+      clearConfig();
+      patchState({ phase: "local" });
+    }
+    return;
+  }
+  if (runtime === "fsa" && config.kind === "fsa") {
+    await restoreFsaFromConfig(config);
+  }
 }
 
 export async function chooseNotebookFolder(
@@ -870,18 +1233,55 @@ export async function chooseNotebookFolder(
     readonly title?: string;
   } = {}
 ): Promise<void> {
-  if (!state.supported || state.busy) return;
+  if (!state.supported || state.busy || state.runtime === "indexeddb") return;
   patchState({ busy: true, error: null, retryable: false });
   try {
-    const path = await pickNotebookFolder({
-      title: options.title ?? "Choose Notebook Folder",
-    });
-    if (!path) {
+    if (state.runtime === "tauri") {
+      const path = await pickNotebookFolder({
+        title: options.title ?? "Choose Notebook Folder",
+      });
+      if (!path) {
+        patchState({ busy: false });
+        return;
+      }
+      await allowTauriNotebookFolder(path);
+      const adapter = createTauriNotebookAdapter({ rootPath: path });
+      const stat = await adapter.stat("");
+      if (!stat || stat.kind !== "directory") {
+        patchState({
+          busy: false,
+          error: "The selected path is not a folder.",
+          retryable: false,
+        });
+        return;
+      }
+      const hasManifest = await adapter.exists(".tapy/notebook.json");
+      if (options.openExisting && hasManifest) {
+        pendingTauriPath = path;
+        await activateTauriPath(path, { preserveBackup: true });
+        return;
+      }
+      pendingTauriPath = path;
+      pendingFsaHandle = null;
+      patchState({
+        phase: "pending-folder",
+        pendingBackend: "tauri",
+        pendingFolderPath: path,
+        pendingFolderName: folderNameFromPath(path),
+        pendingHasManifest: hasManifest,
+        busy: false,
+        error: null,
+        retryable: false,
+      });
+      return;
+    }
+
+    const handle = await pickFsaNotebookFolder({ id: "tapy-notebook" });
+    if (!handle) {
       patchState({ busy: false });
       return;
     }
-    await allowTauriNotebookFolder(path);
-    const adapter = createTauriNotebookAdapter({ rootPath: path });
+    const adapter = createFsaNotebookAdapter({ rootHandle: handle });
     const stat = await adapter.stat("");
     if (!stat || stat.kind !== "directory") {
       patchState({
@@ -893,13 +1293,17 @@ export async function chooseNotebookFolder(
     }
     const hasManifest = await adapter.exists(".tapy/notebook.json");
     if (options.openExisting && hasManifest) {
-      await activateNotebook(path, { preserveBackup: true });
+      pendingFsaHandle = handle;
+      await activateFsaHandle(handle, { preserveBackup: true });
       return;
     }
+    pendingFsaHandle = handle;
+    pendingTauriPath = null;
     patchState({
       phase: "pending-folder",
-      pendingFolderPath: path,
-      pendingFolderName: folderNameFromPath(path),
+      pendingBackend: "fsa",
+      pendingFolderPath: null,
+      pendingFolderName: handle.name || "Notebook",
       pendingHasManifest: hasManifest,
       busy: false,
       error: null,
@@ -915,125 +1319,348 @@ export async function chooseNotebookFolder(
 }
 
 export async function openPendingNotebook(): Promise<void> {
-  const path = state.pendingFolderPath;
-  if (!path || state.busy || state.pendingHasManifest !== true) return;
-  await activateNotebook(path, { preserveBackup: false });
+  if (state.busy || state.phase !== "pending-folder") return;
+  if (state.pendingHasManifest !== true) return;
+  const source = await resolvePendingSource();
+  await activatePendingSource(source, { preserveBackup: false });
+}
+
+async function runPendingNotebookSetup(
+  mode: "migrate" | "create"
+): Promise<void> {
+  if (
+    state.busy ||
+    state.phase !== "pending-folder" ||
+    state.pendingHasManifest === true
+  ) {
+    return;
+  }
+  patchState({ busy: true, error: null, retryable: false });
+  try {
+    const source = await resolvePendingSource();
+    const result =
+      mode === "migrate"
+        ? await runNotebookMigration({
+            adapter: source.adapter,
+            workspace: getClientSnapshot(),
+            settings: getClientSettingsSnapshot(),
+            tombstones: loadTombstoneRecords(),
+            notebookName: source.folderName,
+            now: Date.now(),
+          })
+        : await createEmptyNotebook({
+            adapter: source.adapter,
+            settings: getClientSettingsSnapshot(),
+            notebookName: source.folderName,
+            now: Date.now(),
+          });
+    if (!result.ok) {
+      patchState({
+        busy: false,
+        phase: "pending-folder",
+        error: result.error,
+        retryable: false,
+      });
+      return;
+    }
+    if (!saveLocalBackupSnapshot()) {
+      patchState({
+        busy: false,
+        phase: "pending-folder",
+        pendingHasManifest: true,
+        error: `${
+          mode === "migrate"
+            ? "Migration wrote the notebook"
+            : "The notebook was created"
+        }, but the local backup could not be saved. Nothing was switched.`,
+      });
+      return;
+    }
+    await activatePendingSource(source, { preserveBackup: true });
+  } catch (error) {
+    patchState({
+      busy: false,
+      phase: "pending-folder",
+      error: errorMessage(error),
+      retryable: isRetryableError(error),
+    });
+  }
 }
 
 export async function migrateWorkspaceToPendingFolder(): Promise<void> {
-  const path = state.pendingFolderPath;
-  if (!path || state.busy || state.pendingHasManifest === true) return;
-  patchState({ busy: true, error: null, retryable: false });
-  try {
-    await allowTauriNotebookFolder(path);
-    const adapter = createTauriNotebookAdapter({ rootPath: path });
-    const legacyTombstones = loadTombstoneRecords();
-    const result = await runNotebookMigration({
-      adapter,
-      workspace: getClientSnapshot(),
-      settings: getClientSettingsSnapshot(),
-      tombstones: legacyTombstones,
-      notebookName: folderNameFromPath(path),
-      now: Date.now(),
-    });
-    if (!result.ok) {
-      patchState({
-        busy: false,
-        phase: "pending-folder",
-        error: result.error,
-        retryable: false,
-      });
-      return;
-    }
-    if (!saveLocalBackupSnapshot()) {
-      patchState({
-        busy: false,
-        phase: "pending-folder",
-        pendingHasManifest: true,
-        error:
-          "Migration wrote the notebook, but the local backup could not be saved. Nothing was switched.",
-      });
-      return;
-    }
-    await activateNotebook(path, { preserveBackup: true });
-  } catch (error) {
-    patchState({
-      busy: false,
-      phase: "pending-folder",
-      error: errorMessage(error),
-      retryable: isRetryableError(error),
-    });
-  }
+  await runPendingNotebookSetup("migrate");
 }
 
 export async function createEmptyNotebookInPendingFolder(): Promise<void> {
-  const path = state.pendingFolderPath;
-  if (!path || state.busy || state.pendingHasManifest === true) return;
+  await runPendingNotebookSetup("create");
+}
+
+async function runBrowserNotebookSetup(
+  mode: "migrate" | "create"
+): Promise<void> {
+  if (state.busy || state.runtime === "tauri") return;
   patchState({ busy: true, error: null, retryable: false });
   try {
-    await allowTauriNotebookFolder(path);
-    const adapter = createTauriNotebookAdapter({ rootPath: path });
-    const result = await createEmptyNotebook({
-      adapter,
-      settings: getClientSettingsSnapshot(),
-      notebookName: folderNameFromPath(path),
-      now: Date.now(),
-    });
+    const adapter = createIndexedDbNotebookAdapter();
+    const result =
+      mode === "migrate"
+        ? await runNotebookMigration({
+            adapter,
+            workspace: getClientSnapshot(),
+            settings: getClientSettingsSnapshot(),
+            tombstones: loadTombstoneRecords(),
+            notebookName: "Browser Notebook",
+            now: Date.now(),
+          })
+        : await createEmptyNotebook({
+            adapter,
+            settings: getClientSettingsSnapshot(),
+            notebookName: "Browser Notebook",
+            now: Date.now(),
+          });
     if (!result.ok) {
-      patchState({
-        busy: false,
-        phase: "pending-folder",
-        error: result.error,
-        retryable: false,
-      });
+      patchState({ busy: false, error: result.error, retryable: false });
       return;
     }
     if (!saveLocalBackupSnapshot()) {
       patchState({
         busy: false,
-        phase: "pending-folder",
-        pendingHasManifest: true,
         error:
-          "The notebook was created, but the local backup could not be saved. Nothing was switched.",
+          "The browser notebook was created, but the local backup could not be saved. Nothing was switched.",
       });
       return;
     }
-    await activateNotebook(path, { preserveBackup: true });
+    await activateIndexedDb({ preserveBackup: true });
   } catch (error) {
     patchState({
       busy: false,
-      phase: "pending-folder",
       error: errorMessage(error),
       retryable: isRetryableError(error),
     });
   }
 }
 
+export async function migrateWorkspaceToBrowserStorage(): Promise<void> {
+  await runBrowserNotebookSetup("migrate");
+}
+
+export async function createEmptyBrowserNotebook(): Promise<void> {
+  await runBrowserNotebookSetup("create");
+}
+
+export async function openBrowserNotebook(): Promise<void> {
+  if (state.busy || state.runtime === "tauri") return;
+  patchState({ busy: true, error: null, retryable: false });
+  try {
+    if (!(await hasIndexedDbNotebook())) {
+      patchState({
+        busy: false,
+        error: "No browser-stored notebook was found.",
+        retryable: false,
+      });
+      return;
+    }
+    await activateIndexedDb({ preserveBackup: false });
+  } catch (error) {
+    patchState({
+      busy: false,
+      error: errorMessage(error),
+      retryable: isRetryableError(error),
+    });
+  }
+}
+
+async function resumeReconnectedFsaSession(
+  handle: FsaDirectoryHandleLike
+): Promise<void> {
+  const adapter = activeAdapter;
+  if (!adapter || !activeRepository) {
+    await activateFsaHandle(handle, { preserveBackup: true });
+    return;
+  }
+  const monitorRepository = new NotebookRepository(adapter, {
+    deviceId: getDeviceId(),
+    now: () => Date.now(),
+  });
+  const loaded = await monitorRepository.loadNotebook();
+  if (!loaded.ok) {
+    handleActivationFailure(loaded.error, {
+      backend: "fsa",
+      folderName: handle.name || state.folderName || "Notebook",
+      folderPath: null,
+      fsaHandle: handle,
+    });
+    return;
+  }
+  currentFsaHandle = handle;
+  startActiveMonitor(adapter, loaded.notebook);
+  patchState({
+    phase: "active",
+    backend: "fsa",
+    folderPath: null,
+    folderName: handle.name || state.folderName || "Notebook",
+    pendingFolderPath: null,
+    pendingFolderName: null,
+    pendingBackend: null,
+    pendingHasManifest: null,
+    busy: false,
+    error: null,
+    retryable: false,
+    conflicts: loaded.notebook.conflicts,
+    lastCheckedAt: Date.now(),
+  });
+}
+
+/**
+ * Called by the explicit "Reconnect folder" action. requestPermission must run
+ * from this user gesture. Any local edits made while permission was missing
+ * are synced first; if the external change conflicted, they stay in conflict
+ * copies and the local workspace is not discarded.
+ */
+export async function reconnectNotebookFolder(): Promise<void> {
+  if (state.busy) return;
+  if (state.backend !== "fsa") {
+    await retryActiveNotebook();
+    return;
+  }
+  const handle = currentFsaHandle ?? (await loadPersistedFsaNotebookHandle());
+  if (!handle) {
+    patchState({
+      phase: "relink",
+      backend: "fsa",
+      folderPath: null,
+      error: "The saved folder handle is missing. Re-link the folder.",
+      retryable: false,
+      busy: false,
+    });
+    return;
+  }
+  currentFsaHandle = handle;
+  patchState({
+    busy: true,
+    error: null,
+    retryable: false,
+    folderName: handle.name || state.folderName,
+  });
+  const permission = await requestFsaPermission(handle);
+  if (permission !== "granted") {
+    patchState({
+      phase: "reconnect",
+      backend: "fsa",
+      folderPath: null,
+      folderName: handle.name || state.folderName || "Notebook",
+      busy: false,
+      retryable: true,
+      error:
+        permission === "denied"
+          ? "Folder permission was denied. Allow it in the browser's site settings, choose another folder, or switch to local storage."
+          : null,
+    });
+    return;
+  }
+  patchState({
+    phase: "opening",
+    backend: "fsa",
+    folderPath: null,
+    folderName: handle.name || state.folderName || "Notebook",
+    busy: true,
+    error: null,
+    retryable: false,
+  });
+  if (
+    activeAdapter &&
+    activeRepository &&
+    activeBackend === "fsa" &&
+    hasLocalDifferences()
+  ) {
+    try {
+      await performNotebookSync();
+    } catch (error) {
+      patchState({
+        busy: false,
+        error: errorMessage(error),
+        retryable: isRetryableError(error),
+      });
+      return;
+    }
+    if (state.phase === "reconnect") return;
+    if (conflictedIds.size > 0 || state.conflicts.length > 0) {
+      await resumeReconnectedFsaSession(handle);
+      return;
+    }
+  }
+  await activateFsaHandle(handle, { preserveBackup: true });
+}
+
 export async function retryActiveNotebook(): Promise<void> {
-  const path = state.folderPath;
-  if (!path || state.busy) return;
-  await activateNotebook(path, { preserveBackup: true });
+  if (state.busy) return;
+  if (state.backend === "tauri") {
+    if (state.folderPath) {
+      await activateTauriPath(state.folderPath, { preserveBackup: true });
+    }
+    return;
+  }
+  if (state.backend === "fsa") {
+    if (state.phase === "reconnect") {
+      await reconnectNotebookFolder();
+      return;
+    }
+    const handle = currentFsaHandle ?? (await loadPersistedFsaNotebookHandle());
+    if (!handle) {
+      patchState({
+        phase: "relink",
+        backend: "fsa",
+        folderPath: null,
+        error: "The saved folder handle is missing. Re-link the folder.",
+        retryable: false,
+      });
+      return;
+    }
+    await activateFsaHandle(handle, { preserveBackup: true });
+    return;
+  }
+  if (state.backend === "indexeddb") {
+    await activateIndexedDb({ preserveBackup: true });
+  }
 }
 
 export async function checkNotebookNow(): Promise<void> {
   if (state.busy) return;
+  if (state.backend === "fsa" && currentFsaHandle) {
+    const permission = await queryFsaPermission(currentFsaHandle);
+    if (permission !== "granted") {
+      enterFsaReconnect(currentFsaHandle);
+      return;
+    }
+  }
   if (activeMonitor) {
     await activeMonitor.poll();
     if (pendingMonitorHandling) await pendingMonitorHandling;
     return;
   }
-  if (state.folderPath) await retryActiveNotebook();
+  await retryActiveNotebook();
+}
+
+function resetPendingSelection(): void {
+  pendingTauriPath = null;
+  pendingFsaHandle = null;
 }
 
 export function switchToLocalStorage(): void {
   stopActiveSession();
   clearConfig();
+  const hadFsa = state.backend === "fsa";
+  resetPendingSelection();
+  currentFsaHandle = null;
+  if (hadFsa) void forgetPersistedFsaNotebookHandle().catch(() => undefined);
   patchState({
     phase: "local",
+    backend: null,
     folderPath: null,
     folderName: null,
     pendingFolderPath: null,
     pendingFolderName: null,
+    pendingBackend: null,
     pendingHasManifest: null,
     busy: false,
     error: null,
@@ -1041,6 +1668,7 @@ export function switchToLocalStorage(): void {
     conflicts: [],
     lastCheckedAt: null,
   });
+  void refreshBrowserNotebookAvailability();
 }
 
 export function restoreLocalBackup(): boolean {
@@ -1048,6 +1676,10 @@ export function restoreLocalBackup(): boolean {
   if (!backup) return false;
   stopActiveSession();
   clearConfig();
+  const hadFsa = state.backend === "fsa";
+  resetPendingSelection();
+  currentFsaHandle = null;
+  if (hadFsa) void forgetPersistedFsaNotebookHandle().catch(() => undefined);
   applyingNotebook = true;
   try {
     replaceTombstoneRecords(backup.tombstones);
@@ -1058,17 +1690,89 @@ export function restoreLocalBackup(): boolean {
   }
   patchState({
     phase: "local",
+    backend: null,
     folderPath: null,
     folderName: null,
     pendingFolderPath: null,
     pendingFolderName: null,
+    pendingBackend: null,
     pendingHasManifest: null,
     busy: false,
     error: null,
     retryable: false,
     conflicts: [],
+    lastCheckedAt: null,
   });
+  void refreshBrowserNotebookAvailability();
   return true;
+}
+
+export async function exportActiveNotebookZip(): Promise<
+  | { readonly ok: true; readonly bytes: Uint8Array; readonly fileName: string }
+  | { readonly ok: false; readonly error: string }
+> {
+  if (!activeAdapter || state.phase !== "active") {
+    return { ok: false, error: "There is no active Notebook to export." };
+  }
+  const result = await exportNotebookZip(activeAdapter);
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    bytes: result.bytes,
+    fileName: buildNotebookZipFileName(
+      state.backend === "indexeddb" ? "Browser Notebook" : state.folderName
+    ),
+  };
+}
+
+/**
+ * Imports a ZIP into browser IndexedDB and activates it. Validation completes
+ * before anything is replaced; a corrupt archive leaves existing data intact.
+ * A folder notebook is never modified by an import.
+ */
+export async function importNotebookZipToBrowser(
+  bytes: Uint8Array
+): Promise<
+  { readonly ok: true } | { readonly ok: false; readonly error: string }
+> {
+  if (state.busy) {
+    return { ok: false, error: "Another Notebook operation is still running." };
+  }
+  if (state.runtime === "tauri") {
+    return { ok: false, error: "ZIP import is only available in the web app." };
+  }
+  patchState({ busy: true, error: null, retryable: false });
+  try {
+    const parsed = await parseNotebookZip(bytes);
+    if (!parsed.ok) {
+      patchState({ busy: false });
+      return { ok: false, error: `Import failed: ${parsed.error}` };
+    }
+    if (!saveLocalBackupSnapshot()) {
+      patchState({ busy: false });
+      return {
+        ok: false,
+        error:
+          "Import failed: the local backup could not be saved, so nothing was replaced.",
+      };
+    }
+    await replaceIndexedDbNotebook(parsed.files);
+    await activateIndexedDb({ preserveBackup: true });
+    if (state.phase !== "active") {
+      return {
+        ok: false,
+        error: state.error ?? "Import could not activate the browser notebook.",
+      };
+    }
+    return { ok: true };
+  } catch (error) {
+    patchState({
+      busy: false,
+      error: errorMessage(error),
+      retryable: isRetryableError(error),
+    });
+    return { ok: false, error: errorMessage(error) };
+  }
 }
 
 export function clearLocalBackup(): void {

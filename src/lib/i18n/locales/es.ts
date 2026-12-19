@@ -495,4 +495,25 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Copia en conflicto",
   notebookConflictArchived: "Conflicto archivado",
   notebookConflictFailed: "No se pudo resolver el conflicto.",
+
+  notebookFsaDescription:
+    "Guarda tus hojas como archivos .tapy en una carpeta de este dispositivo mediante la File System Access API. También puedes exportar o importar un ZIP de cuaderno.",
+  notebookFallbackDescription:
+    "Este navegador no tiene acceso a carpetas. Los cuadernos solo se guardan en este navegador, sin sincronización. Exporta un ZIP para respaldarlos o moverlos.",
+  notebookStoredInBrowser: "Guardado en el navegador · sin sincronizar",
+  notebookReconnectTitle: "Volver a conectar la carpeta",
+  notebookReconnectDescription:
+    "Este navegador necesita permiso de nuevo para usar la carpeta del cuaderno. Tus hojas están seguras; vuelve a conectar para seguir sincronizando.",
+  notebookReconnect: "Volver a conectar",
+  notebookOpenBrowserNotebook: "Abrir cuaderno del navegador",
+  notebookMigrateBrowser: "Migrar espacio de trabajo al navegador",
+  notebookCreateBrowser: "Crear cuaderno vacío del navegador",
+  notebookExportZip: "Exportar cuaderno (.zip)",
+  notebookImportZip: "Importar cuaderno (.zip)",
+  notebookImportHint:
+    "Importar crea un cuaderno guardado en el navegador y sustituye cualquier cuaderno del navegador. Los cuadernos en carpetas no se modifican.",
+  notebookImportSuccess: "Cuaderno importado",
+  notebookImportFailed:
+    "La importación falló; los datos existentes no se cambiaron.",
+  notebookZipFailed: "No se pudo exportar el cuaderno.",
 };

@@ -474,4 +474,25 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "競合コピー",
   notebookConflictArchived: "競合をアーカイブしました",
   notebookConflictFailed: "競合を解決できませんでした。",
+
+  notebookFsaDescription:
+    "File System Access API を使って、このデバイスのフォルダーにシートを .tapy ファイルとして保存します。ノートブックの ZIP を書き出し・読み込みできます。",
+  notebookFallbackDescription:
+    "このブラウザーはフォルダーにアクセスできません。ノートブックはこのブラウザーのみに保存され、同期されません。バックアップや移動には ZIP を書き出してください。",
+  notebookStoredInBrowser: "ブラウザーに保存 · 同期なし",
+  notebookReconnectTitle: "フォルダーを再接続",
+  notebookReconnectDescription:
+    "このブラウザーには、ノートブックフォルダーを使用するための許可が再び必要です。シートは安全です。再接続して同期を続けてください。",
+  notebookReconnect: "フォルダーを再接続",
+  notebookOpenBrowserNotebook: "ブラウザーのノートブックを開く",
+  notebookMigrateBrowser: "ワークスペースをブラウザーストレージへ移行",
+  notebookCreateBrowser: "空のブラウザーノートブックを作成",
+  notebookExportZip: "ノートブックを書き出す (.zip)",
+  notebookImportZip: "ノートブックを読み込む (.zip)",
+  notebookImportHint:
+    "読み込むとブラウザー保存のノートブックが作成され、既存のブラウザー保存ノートブックは置き換えられます。フォルダーのノートブックは変更されません。",
+  notebookImportSuccess: "ノートブックを読み込みました",
+  notebookImportFailed:
+    "読み込みに失敗しました — 既存のデータは変更されていません。",
+  notebookZipFailed: "ノートブックを書き出せませんでした。",
 };

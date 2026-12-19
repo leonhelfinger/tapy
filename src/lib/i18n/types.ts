@@ -481,6 +481,21 @@ export interface TranslationDictionary {
   readonly persistenceWarningDownloaded: string;
   readonly persistenceWarningDownloadFailed: string;
   readonly resultCopyFailed: string;
+  readonly notebookFsaDescription: string;
+  readonly notebookFallbackDescription: string;
+  readonly notebookStoredInBrowser: string;
+  readonly notebookReconnectTitle: string;
+  readonly notebookReconnectDescription: string;
+  readonly notebookReconnect: string;
+  readonly notebookOpenBrowserNotebook: string;
+  readonly notebookMigrateBrowser: string;
+  readonly notebookCreateBrowser: string;
+  readonly notebookExportZip: string;
+  readonly notebookImportZip: string;
+  readonly notebookImportHint: string;
+  readonly notebookImportSuccess: string;
+  readonly notebookImportFailed: string;
+  readonly notebookZipFailed: string;
 }
 
 export const SETTINGS_PATH_TO_KEY = {
