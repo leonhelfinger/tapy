@@ -1,6 +1,12 @@
 import { SheetDocument } from "@/types/sheets";
+import {
+  getWorkspaceRevision,
+  mergeWorkspaceStates,
+  nextWorkspaceRevision,
+} from "./sheets-merge";
 import { pruneRetiredDemoSheets } from "./sheets-migration";
 import {
+  loadTombstoneRecords,
   parseWorkspaceWithRecovery,
   persistWorkspaceState,
 } from "./sheets-storage";
@@ -15,6 +21,9 @@ let cachedClientSnapshot: StoredWorkspaceState | null = null;
 let currentPersistenceStatus: PersistenceStatus = "saved";
 const storeListeners = new Set<() => void>();
 const persistenceListeners = new Set<() => void>();
+const WORKSPACE_SYNC_CHANNEL = "tapy-workspace-sync";
+let crossTabCleanup: (() => void) | null = null;
+let workspaceBroadcastChannel: BroadcastChannel | null = null;
 
 export function getClientSnapshot(): StoredWorkspaceState {
   if (cachedClientSnapshot !== null) return cachedClientSnapshot;
@@ -25,7 +34,9 @@ export function getClientSnapshot(): StoredWorkspaceState {
     : SERVER_SNAPSHOT;
   // Kein Persistieren hier: das ist ein getSnapshot-Pfad. Der nächste Write
   // schreibt den bereinigten Stand ohnehin zurück.
-  cachedClientSnapshot = normalizeWorkspaceState(pruneRetiredDemoSheets(parsed));
+  cachedClientSnapshot = normalizeWorkspaceState(
+    pruneRetiredDemoSheets(parsed)
+  );
   return cachedClientSnapshot;
 }
 
@@ -63,11 +74,133 @@ export function subscribeToPersistenceStatus(listener: () => void): () => void {
   };
 }
 
-export function commitWorkspaceState(nextState: StoredWorkspaceState): void {
-  const res = persistWorkspaceState(STORAGE_KEY_WORKSPACE, nextState);
-  cachedClientSnapshot = res.prunedState ?? nextState;
+function readPersistedWorkspace(): StoredWorkspaceState | null {
+  if (typeof window === "undefined" || !window.localStorage) return null;
+  const rawStored = window.localStorage.getItem(STORAGE_KEY_WORKSPACE);
+  if (!rawStored) return null;
+  return parseWorkspaceWithRecovery(rawStored);
+}
+
+function broadcastWorkspaceChange(): void {
+  try {
+    workspaceBroadcastChannel?.postMessage({ type: "workspace-updated" });
+  } catch {
+    // Ein geschlossener Kanal darf den bereits erfolgreichen Write nicht
+    // rückgängig machen; der storage-Event erreicht die anderen Tabs ebenso.
+  }
+}
+
+/**
+ * Liest den neuesten persistierten Stand und übernimmt ihn, ohne den lokalen
+ * UI-Zustand (aktives Sheet, Tabs, Ansicht) zu kapern.
+ */
+export function syncWorkspaceFromStorage(): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  const remote = readPersistedWorkspace();
+  if (!remote) return;
+  const local = cachedClientSnapshot;
+  if (local === null) {
+    cachedClientSnapshot = normalizeWorkspaceState(
+      pruneRetiredDemoSheets(remote)
+    );
+    setPersistenceStatus("saved");
+    storeListeners.forEach((listener) => listener());
+    return;
+  }
+  if (getWorkspaceRevision(remote) <= getWorkspaceRevision(local)) return;
+
+  const merged = mergeWorkspaceStates(local, local, remote, {
+    tombstones: loadTombstoneRecords(),
+  });
+  cachedClientSnapshot = normalizeWorkspaceState(
+    pruneRetiredDemoSheets({
+      ...merged,
+      activeSheetId: local.activeSheetId,
+      openTabSheetIds: local.openTabSheetIds,
+      viewMode: local.viewMode,
+    })
+  );
+  setPersistenceStatus("saved");
+  storeListeners.forEach((listener) => listener());
+}
+
+/**
+ * Hält getrennte Tabs (und damit das Web-Paritätsniveau zum Desktop) auf
+ * demselben Workspace. `storage` ist die Wahrheit; BroadcastChannel ist ein
+ * schnellerer Hinweis für denselben Ursprung. Der Init ist idempotent.
+ */
+export function initializeWorkspaceCrossTabSync(): () => void {
+  if (
+    typeof window === "undefined" ||
+    typeof window.addEventListener !== "function"
+  ) {
+    return () => {};
+  }
+  if (crossTabCleanup !== null) return crossTabCleanup;
+
+  const handleStorage = (event: StorageEvent): void => {
+    if (event.key === null || event.key === STORAGE_KEY_WORKSPACE) {
+      syncWorkspaceFromStorage();
+    }
+  };
+  const handleFocus = (): void => {
+    syncWorkspaceFromStorage();
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener("focus", handleFocus);
+
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== "undefined") {
+    channel = new BroadcastChannel(WORKSPACE_SYNC_CHANNEL);
+    channel.onmessage = () => syncWorkspaceFromStorage();
+    workspaceBroadcastChannel = channel;
+  }
+  syncWorkspaceFromStorage();
+
+  const cleanup = (): void => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("focus", handleFocus);
+    channel?.close();
+    if (workspaceBroadcastChannel === channel) workspaceBroadcastChannel = null;
+    crossTabCleanup = null;
+  };
+  crossTabCleanup = cleanup;
+  return cleanup;
+}
+
+export function commitWorkspaceState(
+  nextState: StoredWorkspaceState,
+  options: { readonly replace?: boolean } = {}
+): void {
+  const base = cachedClientSnapshot ?? getClientSnapshot();
+  let workingState = nextState;
+  const remote = readPersistedWorkspace();
+
+  if (
+    !options.replace &&
+    remote !== null &&
+    getWorkspaceRevision(remote) > getWorkspaceRevision(base)
+  ) {
+    workingState = normalizeWorkspaceState(
+      pruneRetiredDemoSheets(
+        mergeWorkspaceStates(base, nextState, remote, {
+          tombstones: loadTombstoneRecords(),
+        })
+      )
+    );
+  }
+
+  const revision = nextWorkspaceRevision(base, remote, workingState);
+  const stateToPersist: StoredWorkspaceState = {
+    ...workingState,
+    revision,
+  };
+  const res = persistWorkspaceState(STORAGE_KEY_WORKSPACE, stateToPersist);
+  cachedClientSnapshot = res.prunedState ?? stateToPersist;
   if (res.success) {
     setPersistenceStatus("saved");
+    broadcastWorkspaceChange();
   } else {
     setPersistenceStatus("quota-exceeded");
   }

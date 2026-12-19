@@ -340,4 +340,12 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "お気に入りから削除",
   sheetReadingMode: "閲覧モード",
   sheetOfflineAvailable: "オフラインで利用可能",
+
+  persistenceWarningTitle: "変更が保存されていません",
+  persistenceWarningDescription:
+    "ブラウザーのストレージがいっぱいか、利用できません。変更はここに表示されていますが、再読み込みすると失われます。今すぐ復旧用バックアップをダウンロードしてください。",
+  persistenceWarningDownload: "復旧用バックアップをダウンロード",
+  persistenceWarningDownloaded: "復旧用バックアップをダウンロードしました",
+  persistenceWarningDownloadFailed: "復旧用バックアップを作成できませんでした",
+  resultCopyFailed: "クリップボードにコピーできませんでした",
 };

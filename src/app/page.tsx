@@ -226,8 +226,8 @@ export default function TapyPage(): React.JSX.Element {
           onOpenChange={setIsHistoryOpen}
           sheet={activeSheet}
           locale={settings.language}
-          onRestoreVersion={(restoredContent) => {
-            sheetsState.updateActiveSheetContent(restoredContent);
+          onRestoreVersion={(entry) => {
+            sheetsState.restoreActiveSheetVersion({ title: entry.title, content: entry.content });
             setIsHistoryOpen(false);
           }}
         />

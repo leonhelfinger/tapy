@@ -351,4 +351,13 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Remover dos favoritos",
   sheetReadingMode: "Modo leitura",
   sheetOfflineAvailable: "Disponível offline",
+
+  persistenceWarningTitle: "As alterações não estão a ser guardadas",
+  persistenceWarningDescription:
+    "O armazenamento do navegador está cheio ou indisponível. As alterações continuam visíveis aqui, mas serão perdidas ao recarregar. Transfira agora uma cópia de recuperação.",
+  persistenceWarningDownload: "Transferir cópia de recuperação",
+  persistenceWarningDownloaded: "Cópia de recuperação transferida",
+  persistenceWarningDownloadFailed:
+    "Não foi possível criar a cópia de recuperação",
+  resultCopyFailed: "Não foi possível copiar para a área de transferência",
 };

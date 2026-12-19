@@ -349,4 +349,12 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Hapus dari favorit",
   sheetReadingMode: "Mode baca",
   sheetOfflineAvailable: "Tersedia offline",
+
+  persistenceWarningTitle: "Perubahan tidak tersimpan",
+  persistenceWarningDescription:
+    "Penyimpanan browser penuh atau tidak tersedia. Perubahan masih terlihat di sini, tetapi akan hilang saat dimuat ulang. Unduh cadangan pemulihan sekarang.",
+  persistenceWarningDownload: "Unduh cadangan pemulihan",
+  persistenceWarningDownloaded: "Cadangan pemulihan diunduh",
+  persistenceWarningDownloadFailed: "Tidak dapat membuat cadangan pemulihan",
+  resultCopyFailed: "Tidak dapat menyalin ke clipboard",
 };

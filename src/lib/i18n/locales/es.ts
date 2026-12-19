@@ -354,4 +354,12 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Quitar de favoritos",
   sheetReadingMode: "Modo lectura",
   sheetOfflineAvailable: "Disponible sin conexión",
+
+  persistenceWarningTitle: "Los cambios no se están guardando",
+  persistenceWarningDescription:
+    "El almacenamiento del navegador está lleno o no está disponible. Los cambios siguen visibles aquí, pero se perderán al recargar. Descarga ahora una copia de recuperación.",
+  persistenceWarningDownload: "Descargar copia de recuperación",
+  persistenceWarningDownloaded: "Copia de recuperación descargada",
+  persistenceWarningDownloadFailed: "No se pudo crear la copia de recuperación",
+  resultCopyFailed: "No se pudo copiar al portapapeles",
 };

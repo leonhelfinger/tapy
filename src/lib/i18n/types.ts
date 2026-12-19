@@ -366,6 +366,13 @@ export interface TranslationDictionary {
   readonly sheetFavoriteRemove: string;
   readonly sheetReadingMode: string;
   readonly sheetOfflineAvailable: string;
+  // Persistenzwarnung und Zwischenablagefehler (Sprint 1).
+  readonly persistenceWarningTitle: string;
+  readonly persistenceWarningDescription: string;
+  readonly persistenceWarningDownload: string;
+  readonly persistenceWarningDownloaded: string;
+  readonly persistenceWarningDownloadFailed: string;
+  readonly resultCopyFailed: string;
 }
 
 export const SETTINGS_PATH_TO_KEY = {
