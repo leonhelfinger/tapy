@@ -5,6 +5,7 @@ import { FileTextIcon, SlidersHorizontalIcon } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "@/lib/settings-store";
+import { accountsEnabled } from "@/lib/features";
 import { SheetDocument } from "@/types/sheets";
 
 export interface GroupedSheets {
@@ -96,12 +97,14 @@ export function SearchModalFooter(): React.JSX.Element {
           </kbd>
           <span>{translations.commandSearchOpenInNewTab}</span>
         </span>
-        <span className="flex items-center gap-1.5">
-          <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
-            ⌘ L
-          </kbd>
-          <span>{translations.commandSearchCopyLink}</span>
-        </span>
+        {accountsEnabled && (
+          <span className="flex items-center gap-1.5">
+            <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
+              ⌘ L
+            </kbd>
+            <span>{translations.commandSearchCopyLink}</span>
+          </span>
+        )}
         <span className="hidden sm:flex items-center gap-1.5">
           <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
             ⌘ K

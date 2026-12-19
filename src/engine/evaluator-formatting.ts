@@ -16,7 +16,11 @@ export function roundToDecimalPlaces(value: number, decimals: number): number {
   );
   const factor = Math.pow(10, safeDecimals);
   const offset = value < 0 ? -Number.EPSILON : Number.EPSILON;
-  return Math.round((value + offset) * factor) / factor;
+  const scaled = (value + offset) * factor;
+  // Sehr große finite Werte würden beim Skalieren zu Infinity und landeten
+  // als "∞" in der Ausgabe; sie brauchen ohnehin keine Rundung.
+  if (!Number.isFinite(scaled)) return value;
+  return Math.round(scaled) / factor;
 }
 
 const COMPACT_MAGNITUDE_TIERS: ReadonlyArray<{

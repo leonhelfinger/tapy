@@ -45,9 +45,10 @@ export default function TapyPage(): React.JSX.Element {
   const [isHistoryOpen, setIsHistoryOpen] = React.useState<boolean>(false);
   const [isCommandSearchOpen, setIsCommandSearchOpen] =
     React.useState<boolean>(false);
+  const shell = useShellView();
 
   // Ein Modalfenster offen? Dann schweigen die Kuerzel im Hintergrund.
-  const isAnyModalOpen = Boolean(sheetToRename || isHelpOpen || settingsDialog.isOpen || isShareOpen || isAuthOpen || isNotificationsOpen || isHistoryOpen || isCommandSearchOpen);
+  const isAnyModalOpen = Boolean(sheetToRename || isHelpOpen || settingsDialog.isOpen || isShareOpen || isAuthOpen || isNotificationsOpen || isHistoryOpen || isCommandSearchOpen || shell.isComposerOpen);
 
   const activeSheet = sheetsState.activeSheet;
   const evaluationResult = React.useMemo(
@@ -69,6 +70,7 @@ export default function TapyPage(): React.JSX.Element {
   usePageShortcuts({
     sheetsState,
     isAnyModalOpen,
+    isCommandSearchOpen,
     settings,
     onToggleCommandSearch: () => setIsCommandSearchOpen((prev) => !prev),
     onOpenSettings: handleOpenSettings,
@@ -88,7 +90,6 @@ export default function TapyPage(): React.JSX.Element {
       window.dispatchEvent(new CustomEvent("tapy:focus-editor")),
   });
 
-  const shell = useShellView();
   useOpenViewWhenEmpty(sheetsState.activeSheet?.id ?? null, shell.openMySheets);
 
   const handleInsertSnippet = (snippet: string): void => {

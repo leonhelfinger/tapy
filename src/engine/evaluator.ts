@@ -1,6 +1,6 @@
 import { LineCalculationResult } from "@/types/calculation";
 import { Token } from "@/types/tokens";
-import { CalculationContext } from "./context";
+import { CalculationContext, isSumAccumulatorLine } from "./context";
 import { CalculationError } from "./errors";
 import { formatCalculatedValue } from "./evaluator-formatting";
 import { ExpressionParser } from "./evaluator-parser";
@@ -13,6 +13,7 @@ interface PreparedTokens {
     readonly variableName: string;
   } | null;
   readonly expressionTokens: Token[];
+  readonly isSumAccumulator: boolean;
 }
 
 const DESCRIPTIVE_LABEL_PATTERN =
@@ -129,6 +130,9 @@ function extractAssignmentFromLine(
   const variablePart = lineText.slice(0, equalIndex).trim();
   const expressionPart = lineText.slice(equalIndex + 1).trim();
   if (variablePart.length === 0 || expressionPart.length === 0) return null;
+  // Beschreibende Variablennamen mit Leerzeichen/& bleiben erlaubt;
+  // Vergleichszeichen dürfen aber kein Zuweisungsziel sein ("x != 10").
+  if (/[!<>]/.test(variablePart)) return null;
   return { variableName: variablePart, expressionText: expressionPart };
 }
 
@@ -158,6 +162,7 @@ function prepareTokens(
     assignmentInfo: assignment
       ? { variableName: assignment.variableName }
       : null,
+    isSumAccumulator: isSumAccumulatorLine(lineText),
     expressionTokens,
   };
 }
@@ -202,7 +207,8 @@ function executeEvaluation(
     currentLineIndex,
     evaluation.numericalValue,
     evaluation.isPercentage,
-    evaluation.currencyCode
+    evaluation.currencyCode,
+    prepared.isSumAccumulator
   );
 
   return {
@@ -223,6 +229,17 @@ export function evaluateExpressionLine(
   context: CalculationContext,
   currentLineIndex: number
 ): LineCalculationResult {
+  if (!isCommentLine(lineText)) {
+    const comparison = /(?:!==|!=|==|<=|>=|<>)/.exec(lineText);
+    if (comparison) {
+      return {
+        status: "Error",
+        errorMessage: `Unerwartetes Token: ${comparison[0]}`,
+        errorCode: "unexpected-token",
+        errorParams: { token: comparison[0] },
+      };
+    }
+  }
   const prepared = prepareTokens(lineText, context, currentLineIndex);
   if (!prepared) return { status: "Empty" };
 

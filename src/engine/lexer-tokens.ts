@@ -6,7 +6,7 @@ import {
 } from "@/types/currency";
 import type { NumberFormatLocale } from "@/types/formatting";
 import { isIso4217CurrencyCode } from "@/types/currency-codes";
-import { isRelativeLineReference } from "./context";
+import { isRelativeLineReference, isSumAccumulatorReference } from "./context";
 import { calculationError } from "./errors";
 
 export const COMMENT_PREFIX_PATTERN = /^(?:\/\/|#|--)/;
@@ -170,7 +170,10 @@ export function categorizeWord(
   if (lowerWord === "of" || lowerWord === "von") {
     return { tokenType: "KeywordOf" };
   }
-  if (isRelativeLineReference(lowerWord)) {
+  if (
+    isRelativeLineReference(lowerWord) ||
+    isSumAccumulatorReference(wordText)
+  ) {
     return { tokenType: "LineReference" };
   }
   if (

@@ -86,12 +86,29 @@ export class ExpressionParser {
     return currentToken;
   }
 
+  private parseExponentChain(): EvaluatedOperand {
+    const base = this.parsePrimary();
+    const nextToken = this.peek();
+    if (
+      nextToken &&
+      nextToken.tokenType === "Operator" &&
+      nextToken.tokenValue === "^"
+    ) {
+      this.consume();
+      // Rechtsassoziativ und stärker als ein führendes Minus:
+      // 2^3^2 = 2^(3^2), -2^2 = -(2^2), 2^-2 = 2^(-2).
+      const exponent = this.parseUnary();
+      return evaluateBinaryStep("^", base, exponent, this.context);
+    }
+    return base;
+  }
+
   private parseUnary(): EvaluatedOperand {
     const nextToken = this.peek();
     if (nextToken && nextToken.tokenType === "Operator") {
       if (nextToken.tokenValue === "-") {
         this.consume();
-        const operand = this.parsePrimary();
+        const operand = this.parseUnary();
         return {
           numericalValue: -operand.numericalValue,
           isPercentage: operand.isPercentage,
@@ -100,10 +117,10 @@ export class ExpressionParser {
       }
       if (nextToken.tokenValue === "+") {
         this.consume();
-        return this.parsePrimary();
+        return this.parseUnary();
       }
     }
-    return this.parsePrimary();
+    return this.parseExponentChain();
   }
 
   private parseParentheses(): EvaluatedOperand {

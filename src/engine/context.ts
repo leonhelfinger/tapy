@@ -18,6 +18,7 @@ export interface ContextVariableValue {
   readonly numericalValue: number;
   readonly isPercentage: boolean;
   readonly currencyCode?: string;
+  readonly isAccumulator?: boolean;
 }
 
 export interface AccumulatorSumResult {
@@ -147,12 +148,14 @@ export class CalculationContext {
     lineIndex: number,
     numericalValue: number,
     isPercentage: boolean = false,
-    currencyCode?: string
+    currencyCode?: string,
+    isAccumulator: boolean = false
   ): void {
     this.lineResults.set(lineIndex, {
       numericalValue,
       isPercentage,
       currencyCode,
+      isAccumulator,
     });
   }
 
@@ -182,7 +185,9 @@ export class CalculationContext {
 
     for (let lineIndex = 1; lineIndex < currentLineIndex; lineIndex++) {
       const lineValue = this.lineResults.get(lineIndex);
-      if (!lineValue || lineValue.isPercentage) continue;
+      if (!lineValue || lineValue.isPercentage || lineValue.isAccumulator) {
+        continue;
+      }
 
       if (!leadCurrency && lineValue.currencyCode) {
         leadCurrency = lineValue.currencyCode;
