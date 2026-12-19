@@ -348,4 +348,14 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "復旧用バックアップをダウンロードしました",
   persistenceWarningDownloadFailed: "復旧用バックアップを作成できませんでした",
   resultCopyFailed: "クリップボードにコピーできませんでした",
+
+  workspaceRecoveryTitle: "ワークスペースを読み込めませんでした",
+  workspaceRecoveryDescription:
+    "保存されたワークスペースが読めないか、形式が正しくありません。元のデータは保持されています。リセットする前に生データのバックアップをダウンロードしてください。",
+  workspaceRecoveryDownloadRaw: "生データのバックアップをダウンロード",
+  backupImportButton: "バックアップを読み込む…",
+  backupImportInvalid:
+    "このバックアップを読み込めませんでした。ファイルが読めないか、形式が正しくありません。",
+  backupImportSuccess: "バックアップを読み込みました",
+  sheetDuplicateSuffix: "(コピー)",
 };

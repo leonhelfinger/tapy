@@ -362,4 +362,14 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Copia de recuperación descargada",
   persistenceWarningDownloadFailed: "No se pudo crear la copia de recuperación",
   resultCopyFailed: "No se pudo copiar al portapapeles",
+
+  workspaceRecoveryTitle: "No se pudo cargar el espacio de trabajo",
+  workspaceRecoveryDescription:
+    "El espacio de trabajo guardado no se puede leer o tiene un formato no válido. Tus datos originales se conservan. Descarga la copia sin formato antes de restablecer.",
+  workspaceRecoveryDownloadRaw: "Descargar copia sin formato",
+  backupImportButton: "Importar copia de seguridad…",
+  backupImportInvalid:
+    "No se pudo importar esta copia. El archivo no se puede leer o tiene un formato no válido.",
+  backupImportSuccess: "Copia importada",
+  sheetDuplicateSuffix: "(Copia)",
 };

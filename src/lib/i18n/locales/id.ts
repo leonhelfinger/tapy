@@ -357,4 +357,14 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Cadangan pemulihan diunduh",
   persistenceWarningDownloadFailed: "Tidak dapat membuat cadangan pemulihan",
   resultCopyFailed: "Tidak dapat menyalin ke clipboard",
+
+  workspaceRecoveryTitle: "Ruang kerja tidak dapat dimuat",
+  workspaceRecoveryDescription:
+    "Ruang kerja yang tersimpan tidak dapat dibaca atau formatnya tidak valid. Data asli Anda tetap tersimpan. Unduh cadangan mentah sebelum mengatur ulang.",
+  workspaceRecoveryDownloadRaw: "Unduh cadangan mentah",
+  backupImportButton: "Impor cadangan…",
+  backupImportInvalid:
+    "Tidak dapat mengimpor cadangan ini. File tidak dapat dibaca atau formatnya tidak valid.",
+  backupImportSuccess: "Cadangan diimpor",
+  sheetDuplicateSuffix: "(Salinan)",
 };

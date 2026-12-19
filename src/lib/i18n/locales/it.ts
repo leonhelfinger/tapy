@@ -363,4 +363,14 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Impossibile creare il backup di ripristino",
   resultCopyFailed: "Impossibile copiare negli appunti",
+
+  workspaceRecoveryTitle: "Impossibile caricare lo spazio di lavoro",
+  workspaceRecoveryDescription:
+    "Lo spazio di lavoro salvato è illeggibile o ha un formato non valido. I dati originali sono conservati. Scarica il backup grezzo prima di ripristinare.",
+  workspaceRecoveryDownloadRaw: "Scarica backup grezzo",
+  backupImportButton: "Importa backup…",
+  backupImportInvalid:
+    "Impossibile importare questo backup. Il file è illeggibile o non valido.",
+  backupImportSuccess: "Backup importato",
+  sheetDuplicateSuffix: "(Copia)",
 };

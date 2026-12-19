@@ -361,4 +361,14 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Wiederherstellungssicherung konnte nicht erstellt werden",
   resultCopyFailed: "Kopieren in die Zwischenablage fehlgeschlagen",
+
+  workspaceRecoveryTitle: "Arbeitsbereich konnte nicht geladen werden",
+  workspaceRecoveryDescription:
+    "Der gespeicherte Arbeitsbereich ist unlesbar oder hat ein ungültiges Format. Deine Originaldaten bleiben erhalten. Lade vor dem Zurücksetzen die Rohsicherung herunter.",
+  workspaceRecoveryDownloadRaw: "Rohsicherung herunterladen",
+  backupImportButton: "Sicherung importieren…",
+  backupImportInvalid:
+    "Diese Sicherung konnte nicht importiert werden. Die Datei ist unlesbar oder hat ein ungültiges Format.",
+  backupImportSuccess: "Sicherung importiert",
+  sheetDuplicateSuffix: "(Kopie)",
 };

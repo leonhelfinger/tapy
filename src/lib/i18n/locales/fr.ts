@@ -364,4 +364,14 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Impossible de créer la sauvegarde de récupération",
   resultCopyFailed: "Impossible de copier dans le presse-papiers",
+
+  workspaceRecoveryTitle: "L’espace de travail n’a pas pu être chargé",
+  workspaceRecoveryDescription:
+    "L’espace de travail enregistré est illisible ou son format est incorrect. Vos données d’origine sont conservées. Téléchargez la sauvegarde brute avant de réinitialiser.",
+  workspaceRecoveryDownloadRaw: "Télécharger la sauvegarde brute",
+  backupImportButton: "Importer une sauvegarde…",
+  backupImportInvalid:
+    "Impossible d’importer cette sauvegarde. Le fichier est illisible ou son format est incorrect.",
+  backupImportSuccess: "Sauvegarde importée",
+  sheetDuplicateSuffix: "(Copie)",
 };

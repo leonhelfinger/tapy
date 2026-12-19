@@ -355,4 +355,14 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Recovery backup downloaded",
   persistenceWarningDownloadFailed: "Couldn’t create the recovery backup",
   resultCopyFailed: "Couldn’t copy to clipboard",
+
+  workspaceRecoveryTitle: "Workspace couldn’t be loaded",
+  workspaceRecoveryDescription:
+    "The saved workspace is unreadable or has an invalid format. Your original data is preserved. Download the raw backup before resetting.",
+  workspaceRecoveryDownloadRaw: "Download raw backup",
+  backupImportButton: "Import backup…",
+  backupImportInvalid:
+    "Couldn’t import this backup. The file is unreadable or has an invalid format.",
+  backupImportSuccess: "Backup imported",
+  sheetDuplicateSuffix: "(Copy)",
 };

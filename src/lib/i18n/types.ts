@@ -366,6 +366,14 @@ export interface TranslationDictionary {
   readonly sheetFavoriteRemove: string;
   readonly sheetReadingMode: string;
   readonly sheetOfflineAvailable: string;
+  // Recovery, Backup-Import und lokalisierte Kopie-Suffixe (Sprint 2).
+  readonly workspaceRecoveryTitle: string;
+  readonly workspaceRecoveryDescription: string;
+  readonly workspaceRecoveryDownloadRaw: string;
+  readonly backupImportButton: string;
+  readonly backupImportInvalid: string;
+  readonly backupImportSuccess: string;
+  readonly sheetDuplicateSuffix: string;
   // Persistenzwarnung und Zwischenablagefehler (Sprint 1).
   readonly persistenceWarningTitle: string;
   readonly persistenceWarningDescription: string;

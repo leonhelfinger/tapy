@@ -342,4 +342,13 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "恢复备份已下载",
   persistenceWarningDownloadFailed: "无法创建恢复备份",
   resultCopyFailed: "无法复制到剪贴板",
+
+  workspaceRecoveryTitle: "无法加载工作区",
+  workspaceRecoveryDescription:
+    "保存的工作区无法读取或格式无效。你的原始数据已保留。重置前请下载原始备份。",
+  workspaceRecoveryDownloadRaw: "下载原始备份",
+  backupImportButton: "导入备份…",
+  backupImportInvalid: "无法导入此备份。文件无法读取或格式无效。",
+  backupImportSuccess: "备份已导入",
+  sheetDuplicateSuffix: "(副本)",
 };

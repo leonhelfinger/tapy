@@ -22,10 +22,14 @@ export function SheetbooksOverviewCard(props: {
   readonly sheetsCount: number;
   readonly t: TranslateFn;
   readonly onExportBackup: () => void;
+  readonly onImportBackup: (file: File) => void;
+  readonly importError?: string | null;
   readonly onResetSheets: () => void;
 }): React.JSX.Element {
-  const { sheetsCount, t, onExportBackup, onResetSheets } = props;
+  const { sheetsCount, t, onExportBackup, onImportBackup, onResetSheets } =
+    props;
   const [confirmOpen, setConfirmOpen] = React.useState(false);
+  const importInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const sheetsLabel =
     sheetsCount === 1
@@ -70,6 +74,25 @@ export function SheetbooksOverviewCard(props: {
             {t("settings.general.exportJson")}
           </Button>
           <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => importInputRef.current?.click()}
+          >
+            {t("backupImportButton")}
+          </Button>
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="sr-only"
+            aria-label={t("backupImportButton")}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onImportBackup(file);
+              event.target.value = "";
+            }}
+          />
+          <Button
             variant="outline"
             size="sm"
             onClick={() => setConfirmOpen(true)}
@@ -78,6 +101,14 @@ export function SheetbooksOverviewCard(props: {
             {t("settings.general.resetWorkspace")}
           </Button>
         </div>
+        {props.importError ? (
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-ui text-destructive"
+          >
+            {props.importError}
+          </p>
+        ) : null}
       </SettingsGroupSection>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>

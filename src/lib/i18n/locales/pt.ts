@@ -360,4 +360,14 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Não foi possível criar a cópia de recuperação",
   resultCopyFailed: "Não foi possível copiar para a área de transferência",
+
+  workspaceRecoveryTitle: "Não foi possível carregar a área de trabalho",
+  workspaceRecoveryDescription:
+    "A área de trabalho guardada está ilegível ou tem um formato inválido. Os dados originais foram preservados. Transfira a cópia em bruto antes de repor.",
+  workspaceRecoveryDownloadRaw: "Transferir cópia em bruto",
+  backupImportButton: "Importar cópia de segurança…",
+  backupImportInvalid:
+    "Não foi possível importar esta cópia. O ficheiro está ilegível ou tem um formato inválido.",
+  backupImportSuccess: "Cópia importada",
+  sheetDuplicateSuffix: "(Cópia)",
 };

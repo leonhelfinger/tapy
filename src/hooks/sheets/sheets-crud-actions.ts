@@ -7,6 +7,7 @@ import {
 } from "@/types/sheets";
 import { recordTombstone } from "./sheets-storage";
 import {
+  clearWorkspaceLoadIssue,
   commitWorkspaceState,
   getClientSnapshot,
   normalizeWorkspaceState,
@@ -217,6 +218,8 @@ export function permanentlyDeleteSheetAction(sheetId: string): void {
 
 export function resetToDefaultSheetsAction(): void {
   // Ein expliziter Reset ersetzt den Workspace; er darf nicht mit einem
-  // gleichzeitig offenen Tab zurückgemergt werden.
+  // gleichzeitig offenen Tab zurückgemergt werden. Ein Recovery-Reset
+  // beendet außerdem den blockierten Ladezustand.
+  clearWorkspaceLoadIssue();
   commitWorkspaceState(createResetWorkspaceState(), { replace: true });
 }

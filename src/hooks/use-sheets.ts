@@ -40,6 +40,7 @@ import {
 import {
   commitWorkspaceState,
   getPersistenceStatus,
+  getWorkspaceLoadIssue,
   isClientSnapshotReady,
   getClientSnapshot,
   getServerSnapshot,
@@ -54,6 +55,7 @@ import {
   purgeExpiredTrashedSheets,
   UseSheetsResult,
 } from "./sheets/sheets-types";
+import type { WorkspaceLoadIssue } from "./sheets/sheets-storage";
 
 export * from "./sheets/sheets-types";
 export { purgeExpiredTrashedSheets };
@@ -90,6 +92,14 @@ export function usePersistenceStatus(): PersistenceStatus {
     subscribeToPersistenceStatus,
     getPersistenceStatus,
     () => "saved"
+  );
+}
+
+export function useWorkspaceLoadIssue(): WorkspaceLoadIssue | null {
+  return useSyncExternalStore(
+    subscribeToStore,
+    getWorkspaceLoadIssue,
+    () => null
   );
 }
 
