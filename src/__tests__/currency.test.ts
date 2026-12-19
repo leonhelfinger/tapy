@@ -33,7 +33,7 @@ describe("Tapy Währungs- und Krypto-Umrechnung", () => {
   });
 
   it("formatiert Währungsbeträge mit 2 Nachkommastellen und Tausendertrennzeichen", () => {
-    const sheet = evaluateSheet(["3800 EUR", "581.446 EUR", "1020"], context);
+    const sheet = evaluateSheet(["3800 EUR", "581,446 EUR", "1020"], context);
     const line1 = sheet[0].calculationResult as SuccessfulCalculation;
     const line2 = sheet[1].calculationResult as SuccessfulCalculation;
     const line3 = sheet[2].calculationResult as SuccessfulCalculation;

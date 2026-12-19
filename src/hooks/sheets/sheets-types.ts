@@ -25,6 +25,9 @@ export interface StoredWorkspaceState {
   readonly openTabSheetIds?: ReadonlyArray<string>;
   /* Additiv: alte Stände tragen das Feld nicht und laden unverändert. */
   readonly tags?: ReadonlyArray<SheetTag>;
+  /* Jeder erfolgreiche Write erhöht die Revision. Alte Stände (ohne Feld)
+     werden als Revision 0 gelesen. */
+  readonly revision?: number;
 }
 
 export interface PersistResult {
@@ -94,6 +97,7 @@ export const SERVER_SNAPSHOT: StoredWorkspaceState = {
   viewMode: "list",
   openTabSheetIds: [],
   tags: [],
+  revision: 0,
 };
 
 /* Nur der ausdrückliche Reset legt wieder ein Blatt an. */
@@ -106,6 +110,11 @@ export function createResetWorkspaceState(): StoredWorkspaceState {
     openTabSheetIds: [INITIAL_SHEETS[0].id],
     tags: [],
   };
+}
+
+export interface TombstoneRecord {
+  readonly id: string;
+  readonly deletedAt: number;
 }
 
 export function purgeExpiredTrashedSheets(

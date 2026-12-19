@@ -143,7 +143,10 @@ function prepareTokens(
     ? stripDescriptiveLabels(assignment.expressionText)
     : stripDescriptiveLabels(lineText);
 
-  const allTokens = tokenizeExpressionLine(textToEvaluate);
+  const allTokens = tokenizeExpressionLine(
+    textToEvaluate,
+    context.getFormattingOptions().numberFormatLocale
+  );
   if (!hasMathematicalIntent(allTokens, context, currentLineIndex)) {
     return null;
   }

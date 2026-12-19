@@ -136,10 +136,9 @@ export default function TapyPage(): React.JSX.Element {
             onSetSheetTags={sheetsState.setTagOnSheets} onCreateTag={sheetsState.createTag}
             onToggleLock={sheetsState.toggleLockSheet}
             onToggleOffline={sheetsState.toggleOfflineAvailable}
-            onRequestRenameActive={() => {
-              if (sheetsState.activeSheet !== null) {
-                setSheetToRename(sheetsState.activeSheet);
-              }
+            onRequestRenameActive={(sheet) => {
+              const target = sheet ?? sheetsState.activeSheet;
+              if (target !== null) setSheetToRename(target);
             }}
             onResetSheets={sheetsState.resetToDefaultSheets}
             onOpenShare={() => setIsShareOpen(true)}
@@ -226,8 +225,8 @@ export default function TapyPage(): React.JSX.Element {
           onOpenChange={setIsHistoryOpen}
           sheet={activeSheet}
           locale={settings.language}
-          onRestoreVersion={(restoredContent) => {
-            sheetsState.updateActiveSheetContent(restoredContent);
+          onRestoreVersion={(entry) => {
+            sheetsState.restoreActiveSheetVersion({ title: entry.title, content: entry.content });
             setIsHistoryOpen(false);
           }}
         />

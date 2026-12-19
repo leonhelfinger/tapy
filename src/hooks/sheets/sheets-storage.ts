@@ -4,6 +4,7 @@ import {
   STORAGE_KEY_TOMBSTONES,
   StoredWorkspaceState,
   TOMBSTONE_RETENTION_MS,
+  TombstoneRecord,
 } from "./sheets-types";
 
 export function isRecordObject(
@@ -105,6 +106,12 @@ export function parseWorkspaceWithRecovery(
         const tags = Array.isArray(parsed.tags)
           ? parsed.tags.filter(isValidSheetTag)
           : [];
+        const revision =
+          typeof parsed.revision === "number" &&
+          Number.isFinite(parsed.revision) &&
+          parsed.revision > 0
+            ? Math.floor(parsed.revision)
+            : 0;
         return {
           sheets: validSheets,
           folders,
@@ -112,6 +119,7 @@ export function parseWorkspaceWithRecovery(
           viewMode,
           openTabSheetIds,
           tags,
+          revision,
         };
       }
     }
@@ -191,15 +199,19 @@ export function persistWorkspaceState(
   }
 }
 
-export function loadTombstones(): Set<string> {
-  if (typeof window === "undefined" || !window.localStorage) return new Set();
+/**
+ * Liest die Löschmarken mit Zeitstempel. Der Zeitstempel erlaubt dem Merge,
+ * eine Löschung gegen eine gleichzeitige Bearbeitung abzuwägen.
+ */
+export function loadTombstoneRecords(): TombstoneRecord[] {
+  if (typeof window === "undefined" || !window.localStorage) return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_TOMBSTONES);
-    if (!raw) return new Set();
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
+    if (!Array.isArray(parsed)) return [];
     const now = Date.now();
-    const valid: string[] = [];
+    const valid: TombstoneRecord[] = [];
     for (const item of parsed) {
       if (
         isRecordObject(item) &&
@@ -207,23 +219,29 @@ export function loadTombstones(): Set<string> {
         typeof item.deletedAt === "number" &&
         now - item.deletedAt < TOMBSTONE_RETENTION_MS
       ) {
-        valid.push(item.id);
+        valid.push({ id: item.id, deletedAt: item.deletedAt });
       }
     }
-    return new Set(valid);
+    return valid;
   } catch {
-    return new Set();
+    return [];
   }
+}
+
+export function loadTombstones(): Set<string> {
+  return new Set(loadTombstoneRecords().map((record) => record.id));
 }
 
 export function recordTombstone(sheetId: string): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
-    const current = loadTombstones();
-    current.add(sheetId);
-    const serialized = Array.from(current).map((id) => ({
-      id,
-      deletedAt: Date.now(),
+    const records = new Map(
+      loadTombstoneRecords().map((record) => [record.id, record])
+    );
+    records.set(sheetId, { id: sheetId, deletedAt: Date.now() });
+    const serialized = Array.from(records.values()).map((record) => ({
+      id: record.id,
+      deletedAt: record.deletedAt,
     }));
     window.localStorage.setItem(
       STORAGE_KEY_TOMBSTONES,

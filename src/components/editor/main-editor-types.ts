@@ -41,7 +41,7 @@ export interface MainEditorProps {
   readonly onCreateTag: (tag: SheetTag) => string;
   readonly onToggleLock: (sheetId: string) => void;
   readonly onToggleOffline: (sheetId: string) => void;
-  readonly onRequestRenameActive: () => void;
+  readonly onRequestRenameActive: (sheet?: SheetDocument) => void;
   readonly onResetSheets: () => void;
   readonly onOpenShare: () => void;
   readonly onOpenHistory: () => void;

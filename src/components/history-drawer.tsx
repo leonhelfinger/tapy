@@ -26,7 +26,7 @@ export interface HistoryDrawerProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly sheet: SheetDocument;
-  readonly onRestoreVersion?: (content: string) => void;
+  readonly onRestoreVersion?: (entry: SheetHistoryEntry) => void;
   readonly locale?: AppLocale;
 }
 
@@ -143,7 +143,7 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
                         variant="ghost"
                         size="xs"
                         onClick={() => {
-                          onRestoreVersion(entry.content);
+                          onRestoreVersion(entry);
                           onOpenChange(false);
                         }}
                         className="opacity-0 group-hover:opacity-100 transition-opacity"

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { useAuth } from "@/lib/auth/auth-store";
 import { useSettings } from "@/lib/settings-store";
 import { SheetHistoryEntry } from "@/types/sheets";
@@ -33,14 +39,18 @@ import {
 } from "./sheets/sheets-folder-actions";
 import {
   commitWorkspaceState,
+  getPersistenceStatus,
   isClientSnapshotReady,
   getClientSnapshot,
   getServerSnapshot,
+  initializeWorkspaceCrossTabSync,
   normalizeWorkspaceState,
+  subscribeToPersistenceStatus,
   subscribeToStore,
   updateSingleSheet,
 } from "./sheets/sheets-store";
 import {
+  PersistenceStatus,
   purgeExpiredTrashedSheets,
   UseSheetsResult,
 } from "./sheets/sheets-types";
@@ -53,7 +63,9 @@ function buildHistoryEntry(
   content: string,
   editorName: string
 ): SheetHistoryEntry {
-  const words = content.trim() ? content.trim().split(/\s+/).filter(Boolean).length : 0;
+  const words = content.trim()
+    ? content.trim().split(/\s+/).filter(Boolean).length
+    : 0;
   return {
     id: `hist-${Date.now()}`,
     timestamp: Date.now(),
@@ -73,6 +85,14 @@ export function useWorkspaceSnapshotReady(): boolean {
   );
 }
 
+export function usePersistenceStatus(): PersistenceStatus {
+  return useSyncExternalStore(
+    subscribeToPersistenceStatus,
+    getPersistenceStatus,
+    () => "saved"
+  );
+}
+
 export function useSheets(): UseSheetsResult {
   const state = useSyncExternalStore(
     subscribeToStore,
@@ -82,6 +102,8 @@ export function useSheets(): UseSheetsResult {
   const settings = useSettings();
   const { user } = useAuth();
   useSheetCloudSync(state);
+
+  useEffect(() => initializeWorkspaceCrossTabSync(), []);
 
   useEffect(() => {
     const purged = purgeExpiredTrashedSheets(
@@ -121,8 +143,7 @@ export function useSheets(): UseSheetsResult {
 
   const openTabSheetIds = useMemo(
     () =>
-      state.openTabSheetIds ??
-      (activeSheet === null ? [] : [activeSheet.id]),
+      state.openTabSheetIds ?? (activeSheet === null ? [] : [activeSheet.id]),
     [state.openTabSheetIds, activeSheet]
   );
   const openTabSheets = useMemo(() => {
@@ -201,10 +222,7 @@ export function useSheets(): UseSheetsResult {
         flushPendingHistory();
       }, 400);
     },
-    [
-      activeSheet,
-      flushPendingHistory,
-    ]
+    [activeSheet, flushPendingHistory]
   );
 
   /* Wiederherstellen einer Version: der ersetzte Stand wird als eigener
@@ -239,8 +257,7 @@ export function useSheets(): UseSheetsResult {
            gesichert — sonst stuende er nach dem Klick zweimal im Popover
            (auch bei zwei Wiederherstellungen hintereinander). */
         const alreadySaved = existingHistory.some(
-          (item) =>
-            item.content === sheet.content && item.title === sheet.title
+          (item) => item.content === sheet.content && item.title === sheet.title
         );
         const history = alreadySaved
           ? existingHistory

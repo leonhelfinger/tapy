@@ -4,14 +4,24 @@ import {
   DEFAULT_FALLBACK_RATES_IN_USD,
   KNOWN_CURRENCY_CODES,
 } from "@/types/currency";
+import type { NumberFormatLocale } from "@/types/formatting";
 import { isIso4217CurrencyCode } from "@/types/currency-codes";
 import { isRelativeLineReference } from "./context";
 
 export const COMMENT_PREFIX_PATTERN = /^(?:\/\/|#|--)/;
-export const NUMBER_OR_PERCENTAGE_PATTERN = /^\d+(?:[.,]\d+)*%?/;
-export const MULTI_DOT_THOUSANDS_PATTERN = /^\d{1,3}(?:\.\d{3}){2,}(?:,\d+)?$/;
-export const SINGLE_DOT_THOUSANDS_WITH_COMMA_PATTERN = /^\d{1,3}\.\d{3},\d+$/;
-export const SINGLE_DOT_ROUND_THOUSANDS_PATTERN = /^\d{1,3}\.\d00$/;
+export const DEFAULT_NUMBER_FORMAT_LOCALE: NumberFormatLocale = "de-DE";
+
+/*
+ * Jede Locale hat eine explizite Grammatik. Die Gruppierungsvariante steht
+ * zuerst; erst wenn sie (inklusive Negativ-Lookahead) scheitert, darf der
+ * Punkt als Dezimaltrenner gelesen werden. `%` darf durch Leerzeichen getrennt
+ * folgen ("10 %"); vorher wurde das Prozentzeichen still verworfen.
+ */
+const NUMBER_PATTERNS: Readonly<Record<NumberFormatLocale, RegExp>> = {
+  "en-US": /^(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)(?:\s*%)?/,
+  "de-DE": /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\d)(?:\s*%)?/,
+  "de-CH": /^(?:\d{1,3}(?:['’]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)(?:\s*%)?/,
+};
 
 export const COMMON_LABEL_WORDS: ReadonlySet<string> = new Set([
   "MWST",
@@ -43,10 +53,7 @@ export function isSupportedCurrencyCode(code: string | undefined): boolean {
   return code !== undefined && SUPPORTED_CURRENCY_CODES.has(code.toUpperCase());
 }
 
-export type CurrencyCodeStatus =
-  | "supported"
-  | "knownWithoutRate"
-  | "unknown";
+export type CurrencyCodeStatus = "supported" | "knownWithoutRate" | "unknown";
 
 /**
  * Unterscheidet drei Fälle: Kurs vorhanden, echter ISO-Code ohne ausgelieferten
@@ -82,16 +89,47 @@ export function isCommentLine(lineText: string): boolean {
   return COMMENT_PREFIX_PATTERN.test(lineText.trim());
 }
 
-export function parseNormalizedNumber(numberString: string): number {
-  const withoutPercent = numberString.replace("%", "");
-  if (
-    MULTI_DOT_THOUSANDS_PATTERN.test(withoutPercent) ||
-    SINGLE_DOT_THOUSANDS_WITH_COMMA_PATTERN.test(withoutPercent) ||
-    SINGLE_DOT_ROUND_THOUSANDS_PATTERN.test(withoutPercent)
-  ) {
-    return parseFloat(withoutPercent.replaceAll(".", "").replace(",", "."));
+export interface NumberMatch {
+  readonly rawValue: string;
+  readonly numericalValue: number;
+  readonly isPercentage: boolean;
+}
+
+export function matchNumberAtStart(
+  remainingText: string,
+  numberFormatLocale: NumberFormatLocale = DEFAULT_NUMBER_FORMAT_LOCALE
+): NumberMatch | null {
+  const pattern =
+    NUMBER_PATTERNS[numberFormatLocale] ??
+    NUMBER_PATTERNS[DEFAULT_NUMBER_FORMAT_LOCALE];
+  const matchResult = pattern.exec(remainingText);
+  if (!matchResult) return null;
+  const rawValue = matchResult[0];
+  return {
+    rawValue,
+    numericalValue: parseNormalizedNumber(rawValue, numberFormatLocale),
+    isPercentage: /%\s*$/.test(rawValue),
+  };
+}
+
+export function parseNormalizedNumber(
+  numberString: string,
+  numberFormatLocale: NumberFormatLocale = DEFAULT_NUMBER_FORMAT_LOCALE
+): number {
+  const withoutPercent = numberString.replace(/%/g, "").trim();
+  if (numberFormatLocale === "en-US") {
+    return parseFloat(withoutPercent.replace(/,/g, ""));
   }
-  return parseFloat(withoutPercent.replace(",", "."));
+  if (numberFormatLocale === "de-CH") {
+    return parseFloat(withoutPercent.replace(/['’]/g, ""));
+  }
+  if (withoutPercent.includes(",")) {
+    return parseFloat(withoutPercent.replace(/\./g, "").replace(",", "."));
+  }
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(withoutPercent)) {
+    return parseFloat(withoutPercent.replace(/\./g, ""));
+  }
+  return parseFloat(withoutPercent);
 }
 
 export function isOperatorCharacter(character: string): boolean {

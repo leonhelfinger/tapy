@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { DesktopResizableWorkspace } from "@/components/editor/desktop-workspace";
+import { PersistenceWarning } from "@/components/editor/persistence-warning";
 import { createShellWorkspaceView } from "@/components/my-sheets/shell-workspace-view";
 import { ShellFooterBar } from "@/components/shell/shell-footer-bar";
 import { MobileWorkspace } from "@/components/editor/mobile-workspace";
@@ -11,7 +12,6 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { evaluateSheetWithSettings } from "@/lib/editor-settings-helpers";
 import { useSettings, useTranslations } from "@/lib/settings-store";
 import { MainEditorProps } from "@/components/editor/main-editor-types";
-
 
 function MainEditorComponent(props: MainEditorProps): React.JSX.Element {
   const {
@@ -68,7 +68,6 @@ function MainEditorComponent(props: MainEditorProps): React.JSX.Element {
 
   const activeSheetId = activeSheet?.id ?? null;
   const activeFolderId = activeSheet?.folderId ?? null;
-
 
   /* Ein Klick auf einen Sheet-Tab macht die Ansicht inaktiv, schliesst sie
      aber nicht: sie bleibt als Tab in der Leiste stehen. */
@@ -178,6 +177,7 @@ function MainEditorComponent(props: MainEditorProps): React.JSX.Element {
         isDragOver ? "ring-1 ring-primary/40 ring-inset" : ""
       }`}
     >
+      <PersistenceWarning />
       {isMobile ? (
         <MobileWorkspace {...workspaceProps} />
       ) : (

@@ -1,4 +1,5 @@
 import { Token } from "@/types/tokens";
+import type { NumberFormatLocale } from "@/types/formatting";
 import {
   categorizeWord,
   CURRENCY_SYMBOL_TO_CODE,
@@ -6,9 +7,8 @@ import {
   isAssignmentTargetAhead,
   isCommentLine,
   isOperatorCharacter,
+  matchNumberAtStart,
   normalizeOperator,
-  NUMBER_OR_PERCENTAGE_PATTERN,
-  parseNormalizedNumber,
   skipWhitespaceAndPunctuation,
   WORD_PATTERN,
 } from "./lexer-tokens";
@@ -17,21 +17,18 @@ export { isCommentLine };
 
 function matchNumberToken(
   remainingText: string,
-  currentPosition: number
+  currentPosition: number,
+  numberFormatLocale: NumberFormatLocale
 ): Token | null {
-  const matchResult = NUMBER_OR_PERCENTAGE_PATTERN.exec(remainingText);
+  const matchResult = matchNumberAtStart(remainingText, numberFormatLocale);
   if (!matchResult) return null;
 
-  const rawValue = matchResult[0];
-  const isPercentage = rawValue.endsWith("%");
-  const numericalValue = parseNormalizedNumber(rawValue);
-
   return {
-    tokenType: isPercentage ? "Percentage" : "Number",
-    tokenValue: rawValue,
-    numericalValue,
+    tokenType: matchResult.isPercentage ? "Percentage" : "Number",
+    tokenValue: matchResult.rawValue,
+    numericalValue: matchResult.numericalValue,
     startCharacterPosition: currentPosition,
-    endCharacterPosition: currentPosition + rawValue.length,
+    endCharacterPosition: currentPosition + matchResult.rawValue.length,
   };
 }
 
@@ -127,7 +124,8 @@ function matchOperatorOrAssignment(
 
 function findNextToken(
   remainingText: string,
-  currentPosition: number
+  currentPosition: number,
+  numberFormatLocale: NumberFormatLocale
 ): Token | null {
   const lineReferenceToken = matchLineReferenceToken(
     remainingText,
@@ -135,7 +133,11 @@ function findNextToken(
   );
   if (lineReferenceToken) return lineReferenceToken;
 
-  const numberToken = matchNumberToken(remainingText, currentPosition);
+  const numberToken = matchNumberToken(
+    remainingText,
+    currentPosition,
+    numberFormatLocale
+  );
   if (numberToken) return numberToken;
 
   const char = remainingText[0];
@@ -151,7 +153,10 @@ function findNextToken(
   return matchWordToken(remainingText, currentPosition);
 }
 
-export function tokenizeExpressionLine(lineText: string): Token[] {
+export function tokenizeExpressionLine(
+  lineText: string,
+  numberFormatLocale: NumberFormatLocale = "de-DE"
+): Token[] {
   if (isCommentLine(lineText)) return [];
 
   const tokens: Token[] = [];
@@ -167,7 +172,8 @@ export function tokenizeExpressionLine(lineText: string): Token[] {
 
     const nextToken = findNextToken(
       lineText.slice(currentPosition),
-      currentPosition
+      currentPosition,
+      numberFormatLocale
     );
     if (!nextToken) {
       currentPosition++;

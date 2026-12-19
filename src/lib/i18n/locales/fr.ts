@@ -355,4 +355,13 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Retirer des favoris",
   sheetReadingMode: "Mode lecture",
   sheetOfflineAvailable: "Disponible hors ligne",
+
+  persistenceWarningTitle: "Les modifications ne sont pas enregistrées",
+  persistenceWarningDescription:
+    "Le stockage du navigateur est plein ou indisponible. Les modifications restent visibles ici, mais seront perdues au rechargement. Téléchargez maintenant une sauvegarde de récupération.",
+  persistenceWarningDownload: "Télécharger la sauvegarde de récupération",
+  persistenceWarningDownloaded: "Sauvegarde de récupération téléchargée",
+  persistenceWarningDownloadFailed:
+    "Impossible de créer la sauvegarde de récupération",
+  resultCopyFailed: "Impossible de copier dans le presse-papiers",
 };

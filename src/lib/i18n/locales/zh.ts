@@ -334,4 +334,12 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "从收藏中移除",
   sheetReadingMode: "阅读模式",
   sheetOfflineAvailable: "可离线使用",
+
+  persistenceWarningTitle: "更改未保存",
+  persistenceWarningDescription:
+    "浏览器存储空间已满或不可用。你的更改目前仍显示在这里，但重新加载后会丢失。请立即下载恢复备份。",
+  persistenceWarningDownload: "下载恢复备份",
+  persistenceWarningDownloaded: "恢复备份已下载",
+  persistenceWarningDownloadFailed: "无法创建恢复备份",
+  resultCopyFailed: "无法复制到剪贴板",
 };

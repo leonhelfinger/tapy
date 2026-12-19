@@ -354,4 +354,13 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Rimuovi dai preferiti",
   sheetReadingMode: "Modalità lettura",
   sheetOfflineAvailable: "Disponibile offline",
+
+  persistenceWarningTitle: "Le modifiche non vengono salvate",
+  persistenceWarningDescription:
+    "Lo spazio di archiviazione del browser è pieno o non disponibile. Le modifiche sono ancora visibili qui, ma andranno perse al ricaricamento. Scarica ora un backup di ripristino.",
+  persistenceWarningDownload: "Scarica backup di ripristino",
+  persistenceWarningDownloaded: "Backup di ripristino scaricato",
+  persistenceWarningDownloadFailed:
+    "Impossibile creare il backup di ripristino",
+  resultCopyFailed: "Impossibile copiare negli appunti",
 };

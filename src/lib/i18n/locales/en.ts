@@ -347,4 +347,12 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Remove from favorites",
   sheetReadingMode: "Reading mode",
   sheetOfflineAvailable: "Available offline",
+
+  persistenceWarningTitle: "Changes aren’t being saved",
+  persistenceWarningDescription:
+    "Your browser storage is full or unavailable. Your edits are still visible here, but they will be lost when you reload. Download a recovery backup now.",
+  persistenceWarningDownload: "Download recovery backup",
+  persistenceWarningDownloaded: "Recovery backup downloaded",
+  persistenceWarningDownloadFailed: "Couldn’t create the recovery backup",
+  resultCopyFailed: "Couldn’t copy to clipboard",
 };

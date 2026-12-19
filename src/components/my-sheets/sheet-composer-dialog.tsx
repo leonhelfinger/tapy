@@ -100,10 +100,13 @@ export function SheetComposerDialog(
   };
 
   return (
-    <Dialog open={props.isOpen} onOpenChange={(open) => !open && props.onClose()}>
+    <Dialog
+      open={props.isOpen}
+      onOpenChange={(open) => !open && props.onClose()}
+    >
       <DialogContent
         showCloseButton={false}
-        className="top-(--composer-top) h-(--height-composer) w-(--width-composer) max-w-none translate-x-[-50%] translate-y-0 gap-0 overflow-hidden rounded-[10px] border border-hairline bg-overlay-form p-0"
+        className="top-4 h-auto max-h-[calc(100svh-2rem)] w-[min(742px,calc(100vw-2rem))] max-w-none translate-x-[-50%] translate-y-0 gap-0 overflow-y-auto rounded-[10px] border border-hairline bg-overlay-form p-0 sm:top-(--composer-top) sm:h-(--height-composer) sm:overflow-hidden"
       >
         <DialogHeader className="flex h-11 shrink-0 flex-row items-center gap-1 pl-4 pr-2">
           <DialogTitle className="sr-only">

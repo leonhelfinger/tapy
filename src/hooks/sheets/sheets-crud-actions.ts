@@ -12,7 +12,10 @@ import {
   normalizeWorkspaceState,
   updateSingleSheet,
 } from "./sheets-store";
-import { createResetWorkspaceState, StoredWorkspaceState } from "./sheets-types";
+import {
+  createResetWorkspaceState,
+  StoredWorkspaceState,
+} from "./sheets-types";
 
 /* Ein Workspace ohne aktives Blatt hat keine Tabs — nie [null]. */
 function tabsOf(state: StoredWorkspaceState): ReadonlyArray<string> {
@@ -45,11 +48,7 @@ export function closeTabAction(sheetId: string): void {
     (sheet) => typeof sheet.deletedAt !== "number"
   );
   const fallbackTabs =
-    nextTabs.length > 0
-      ? nextTabs
-      : firstOpenSheet
-        ? [firstOpenSheet.id]
-        : [];
+    nextTabs.length > 0 ? nextTabs : firstOpenSheet ? [firstOpenSheet.id] : [];
   const nextActive =
     current.activeSheetId === sheetId
       ? (fallbackTabs[fallbackTabs.length - 1] ?? null)
@@ -217,5 +216,7 @@ export function permanentlyDeleteSheetAction(sheetId: string): void {
 }
 
 export function resetToDefaultSheetsAction(): void {
-  commitWorkspaceState(createResetWorkspaceState());
+  // Ein expliziter Reset ersetzt den Workspace; er darf nicht mit einem
+  // gleichzeitig offenen Tab zurückgemergt werden.
+  commitWorkspaceState(createResetWorkspaceState(), { replace: true });
 }

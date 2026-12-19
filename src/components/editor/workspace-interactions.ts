@@ -2,9 +2,14 @@
 
 import * as React from "react";
 import { useSynchronizedEditorScroll } from "@/hooks/use-editor-scroll";
+import { showToast } from "@/components/ui/toast";
+import { applySmartTypingTransforms } from "@/lib/editor-settings-helpers";
+import { getTranslations } from "@/lib/i18n";
 import {
-  applySmartTypingTransforms,
-} from "@/lib/editor-settings-helpers";
+  formatResultForClipboard,
+  insertLineReference,
+  ResultActionPayload,
+} from "@/lib/result-actions";
 import { TapySettings } from "@/lib/settings-store";
 
 export interface WorkspaceInteractionState {
@@ -23,11 +28,14 @@ export interface WorkspaceInteractionState {
   ) => void;
   readonly handleAnswerAction: (
     lineIndex: number,
-    formattedResult: string
+    result: ResultActionPayload | null
   ) => void;
 }
 
-export function computeActiveLineIndex(text: string, cursorIndex: number): number {
+export function computeActiveLineIndex(
+  text: string,
+  cursorIndex: number
+): number {
   return text.slice(0, cursorIndex).split("\n").length - 1;
 }
 
@@ -100,18 +108,62 @@ export function useWorkspaceInteractions(
   );
 
   const handleAnswerAction = React.useCallback(
-    (lineIndex: number, formattedResult: string) => {
-      const cleaned = formattedResult.replace(/,/g, "").trim();
-      navigator.clipboard.writeText(cleaned).catch(() => {});
-      setCopiedLineIndex(lineIndex);
-      if (copiedTimeoutRef.current !== null) {
-        window.clearTimeout(copiedTimeoutRef.current);
+    (lineIndex: number, result: ResultActionPayload | null): void => {
+      if (!result) return;
+      const action = settings.answerClickAction;
+      if (action === "nothing") return;
+
+      if (action === "insert-reference") {
+        const textarea = textareaRef.current;
+        const start = textarea?.selectionStart ?? content.length;
+        const end = textarea?.selectionEnd ?? content.length;
+        const { nextContent, cursor } = insertLineReference(
+          content,
+          start,
+          end,
+          lineIndex
+        );
+        onContentChange(nextContent);
+        setCopiedLineIndex(null);
+        requestAnimationFrame(() => {
+          const nextTextarea = textareaRef.current;
+          if (!nextTextarea) return;
+          nextTextarea.focus();
+          nextTextarea.setSelectionRange(cursor, cursor);
+        });
+        return;
       }
-      copiedTimeoutRef.current = window.setTimeout(() => {
-        setCopiedLineIndex((prev) => (prev === lineIndex ? null : prev));
-      }, 1500);
+
+      const text = formatResultForClipboard(result);
+      const clipboard =
+        typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+      if (!clipboard || typeof clipboard.writeText !== "function") {
+        showToast(getTranslations(settings.language).resultCopyFailed);
+        return;
+      }
+
+      void clipboard
+        .writeText(text)
+        .then(() => {
+          setCopiedLineIndex(lineIndex);
+          if (copiedTimeoutRef.current !== null) {
+            window.clearTimeout(copiedTimeoutRef.current);
+          }
+          copiedTimeoutRef.current = window.setTimeout(() => {
+            setCopiedLineIndex((prev) => (prev === lineIndex ? null : prev));
+          }, 1500);
+        })
+        .catch(() => {
+          showToast(getTranslations(settings.language).resultCopyFailed);
+        });
     },
-    []
+    [
+      content,
+      onContentChange,
+      settings.answerClickAction,
+      settings.language,
+      textareaRef,
+    ]
   );
 
   return {

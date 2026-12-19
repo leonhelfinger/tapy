@@ -26,6 +26,7 @@ import {
 } from "@/components/settings/preferences-pages";
 import { ProfileSettingsPage } from "@/components/settings/profile-settings-page";
 import {
+  SETTINGS_NAV_GROUPS,
   SettingsTabId,
   findSettingsNavLabel,
   resolveSettingsTab,
@@ -136,7 +137,7 @@ export function SettingsDialog(props: SettingsDialogProps): React.JSX.Element {
     <Dialog open={props.open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[600px] max-h-[calc(100svh-2rem)] w-[860px] max-w-[calc(100vw-2rem)] flex-row overflow-hidden rounded-lg border border-hairline-overlay bg-popover p-0 text-popover-foreground shadow-dialog sm:max-w-[min(860px,calc(100vw-2rem))]"
+        className="flex h-[600px] max-h-[calc(100svh-2rem)] w-[860px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-lg border border-hairline-overlay bg-popover p-0 text-popover-foreground shadow-dialog sm:max-w-[min(860px,calc(100vw-2rem))] sm:flex-row"
       >
         <DialogTitle className="sr-only">
           {t("settings.dialog.title")}
@@ -149,7 +150,34 @@ export function SettingsDialog(props: SettingsDialogProps): React.JSX.Element {
           t={t}
           onSelectTab={setUserSelectedTab}
         />
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto no-scrollbar p-6 pb-8">
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto no-scrollbar p-4 pb-6 sm:p-6 sm:pb-8">
+          <div className="mb-3 sm:hidden">
+            <label className="sr-only" htmlFor="tapy-settings-category">
+              {t("settings.dialog.categoriesAriaLabel")}
+            </label>
+            <select
+              id="tapy-settings-category"
+              aria-label={t("settings.dialog.categoriesAriaLabel")}
+              value={activeTab}
+              onChange={(event) =>
+                setUserSelectedTab(event.target.value as SettingsTabId)
+              }
+              className="h-9 w-full rounded-md border border-hairline bg-chip-surface px-2.5 text-ui text-foreground focus-visible:outline-1"
+            >
+              {SETTINGS_NAV_GROUPS.map((group) => (
+                <optgroup
+                  key={group.groupLabelPath}
+                  label={t(group.groupLabelPath)}
+                >
+                  {group.items.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {t(item.labelPath)}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
           <div className="mb-5 flex items-center justify-between gap-2">
             <h2 className="font-heading text-title font-medium tracking-[-0.015em] text-foreground">
               {findSettingsNavLabel(activeTab, t)}

@@ -352,4 +352,13 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   sheetFavoriteRemove: "Aus Favoriten entfernen",
   sheetReadingMode: "Lesemodus",
   sheetOfflineAvailable: "Offline verfügbar",
+
+  persistenceWarningTitle: "Änderungen werden nicht gespeichert",
+  persistenceWarningDescription:
+    "Der Speicher deines Browsers ist voll oder nicht verfügbar. Deine Änderungen sind hier noch sichtbar, gehen beim Neuladen aber verloren. Lade jetzt eine Wiederherstellungssicherung herunter.",
+  persistenceWarningDownload: "Wiederherstellungssicherung herunterladen",
+  persistenceWarningDownloaded: "Wiederherstellungssicherung heruntergeladen",
+  persistenceWarningDownloadFailed:
+    "Wiederherstellungssicherung konnte nicht erstellt werden",
+  resultCopyFailed: "Kopieren in die Zwischenablage fehlgeschlagen",
 };

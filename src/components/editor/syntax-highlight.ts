@@ -1,5 +1,6 @@
 import { isCommentLine, tokenizeExpressionLine } from "@/engine/lexer";
 import { SyntaxColorId, SyntaxColorsSettings } from "@/lib/settings-store";
+import type { NumberFormatLocale } from "@/types/formatting";
 import { Token } from "@/types/tokens";
 
 export type HighlightCategory = keyof SyntaxColorsSettings | "plain";
@@ -143,13 +144,14 @@ function classifySingleToken(
  * Zerlegt eine einzelne Textzeile mithilfe des Lexers in farblich typisierte Segmente.
  */
 export function segmentLineForHighlighting(
-  lineText: string
+  lineText: string,
+  numberFormatLocale: NumberFormatLocale = "de-DE"
 ): HighlightSegment[] {
   if (lineText.length === 0) return [];
   if (isCommentLine(lineText)) {
     return [{ text: lineText, category: "comments", isItalic: true }];
   }
-  const tokens = tokenizeExpressionLine(lineText);
+  const tokens = tokenizeExpressionLine(lineText, numberFormatLocale);
   if (tokens.length === 0) {
     return [{ text: lineText, category: "plain" }];
   }
