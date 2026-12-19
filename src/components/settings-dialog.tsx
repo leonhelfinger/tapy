@@ -35,10 +35,7 @@ import {
   StylingSettingsPage,
   VariablesSettingsPage,
 } from "@/components/settings/styling-variables-pages";
-import {
-  AboutSettingsPage,
-  StoreSettingsPage,
-} from "@/components/settings/tapy-info-pages";
+import { AboutSettingsPage } from "@/components/settings/tapy-info-pages";
 
 export interface SettingsDialogProps {
   readonly open: boolean;
@@ -109,8 +106,6 @@ function SettingsActiveTabContent(props: {
           exchangeRates={props.exchangeRates}
         />
       );
-    case "store":
-      return <StoreSettingsPage />;
     case "about":
       return <AboutSettingsPage onOpenSyntaxHelp={props.onOpenSyntaxHelp} />;
   }

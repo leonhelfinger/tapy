@@ -125,7 +125,6 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   tabDatesTimes: "Datum & Uhrzeit",
   tabMoney: "Währungen",
   tabCurrencies: "Wechselkurse",
-  tabStore: "Store",
   tabAbout: "Über Tapy",
   languageTitle: "Sprache / Language",
   languageDescription: "Anzeigesprache der Benutzeroberfläche",
@@ -299,19 +298,6 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   fetchLatestRates: "Kurse aktualisieren",
   currencyAssetColumn: "Währung / Asset",
   usdEquivalentColumn: "USD-Gegenwert",
-  storeLifetimeTitle: "Tapy Pro — Lifetime Edition",
-  storePriceOnce: "€ 29 Einmalig",
-  storeDescription:
-    "Schalte das volle Tapy-Erlebnis mit einem Einmalkauf frei — ohne Abo-Fallen.",
-  storeFeature1: "Unbegrenzte lokale & Cloud-synchronisierte Rechenblätter",
-  storeFeature2:
-    "Echtzeit-Umrechnung für {fiat} Fiat- & {crypto} Kryptowährungen",
-  storeFeature3:
-    "Globale Variablen, Live-Aktienticker & JSON-Sheetbook-Backups",
-  storeFeature4: "Alle zukünftigen macOS- & Web-Updates inklusive",
-  buyNowButton: "Jetzt kaufen — € 29",
-  restorePurchasesButton: "Käufe wiederherstellen",
-  orMonthlyLabel: "oder € 2,99 / Monat",
   aboutTagline:
     "Der smarte Notepad-Rechner für Alltagsmathe, Währungen & Krypto.",
   aboutTabLinks: "Links",

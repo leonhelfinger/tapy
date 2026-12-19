@@ -1,78 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { CalculatorIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react";
+import { CalculatorIcon, ExternalLinkIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { accountsEnabled } from "@/lib/features";
-import { useSettings, useT } from "@/lib/settings-store";
+import { useT } from "@/lib/settings-store";
 import { SettingsGroupSection } from "./settings-primitives";
-import { StoreFeatureList } from "./store-feature-list";
-import { StoreScopeNote } from "./store-scope-note";
-
-export function StoreSettingsPage(): React.JSX.Element {
-  const t = useT();
-  const settings = useSettings();
-  const isEnglish = settings.language === "en";
-  const [purchaseNotice, setPurchaseNotice] = React.useState<string | null>(
-    null
-  );
-  return (
-    <div className="flex flex-col gap-4">
-      {!accountsEnabled && <StoreScopeNote isEnglish={isEnglish} />}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between gap-2">
-            <CardTitle>
-              <span className="flex items-center gap-2 text-title font-medium tracking-[-0.015em]">
-                <SparklesIcon className="size-4 text-primary" />
-                {t("settings.store.storeLifetimeTitle")}
-              </span>
-            </CardTitle>
-            <Badge>{t("settings.store.storePriceOnce")}</Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p className="text-ui text-muted-foreground">
-            {t("settings.store.storeDescription")}
-          </p>
-          <StoreFeatureList t={t} isEnglish={isEnglish} />
-          <Separator />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() =>
-                  setPurchaseNotice(t("settings.store.storeDescription"))
-                }
-              >
-                {t("settings.store.buyNowButton")}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  setPurchaseNotice(t("settings.store.restorePurchasesButton"))
-                }
-              >
-                {t("settings.store.restorePurchasesButton")}
-              </Button>
-            </div>
-            <span className="text-ui text-muted-foreground">
-              {t("settings.store.orMonthlyLabel")}
-            </span>
-          </div>
-          {purchaseNotice && (
-            <p className="rounded-md bg-muted px-3 py-2 text-ui text-foreground">
-              {purchaseNotice}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
 
 export function AboutSettingsPage({
   onOpenSyntaxHelp,

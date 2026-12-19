@@ -125,7 +125,6 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   tabDatesTimes: "Fechas y horas",
   tabMoney: "Moneda",
   tabCurrencies: "Divisas",
-  tabStore: "Tienda",
   tabAbout: "Acerca de",
   languageTitle: "Idioma / Language",
   languageDescription: "Idioma de visualización de la interfaz",
@@ -300,19 +299,6 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   fetchLatestRates: "Obtener últimos tipos",
   currencyAssetColumn: "Divisa / Activo",
   usdEquivalentColumn: "Equivalente en USD",
-  storeLifetimeTitle: "Tapy Pro — Edición de por vida",
-  storePriceOnce: "29 € Pago único",
-  storeDescription:
-    "Desbloquea la experiencia completa de Tapy con una única compra — sin suscripciones.",
-  storeFeature1: "Hojas de cálculo ilimitadas locales y sincronizadas",
-  storeFeature2:
-    "Conversión en tiempo real de {fiat} divisas fiat y {crypto} cripto",
-  storeFeature3:
-    "Variables globales, cotizaciones bursátiles y copias de seguridad JSON",
-  storeFeature4: "Todas las actualizaciones futuras de macOS y Web incluidas",
-  buyNowButton: "Comprar ahora — 29 €",
-  restorePurchasesButton: "Restaurar compras",
-  orMonthlyLabel: "o 2,99 € / mes",
   aboutTagline:
     "La calculadora de bloc de notas inteligente para matemáticas, divisas y cripto.",
   aboutTabLinks: "Enlaces",

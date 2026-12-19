@@ -125,7 +125,6 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   tabDatesTimes: "Tanggal & Waktu",
   tabMoney: "Mata Uang",
   tabCurrencies: "Kurs",
-  tabStore: "Toko",
   tabAbout: "Tentang",
   languageTitle: "Bahasa / Language",
   languageDescription: "Bahasa tampilan antarmuka",
@@ -296,19 +295,6 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   fetchLatestRates: "Ambil Kurs Terbaru",
   currencyAssetColumn: "Mata Uang / Aset",
   usdEquivalentColumn: "Setara USD",
-  storeLifetimeTitle: "Tapy Pro — Edisi Seumur Hidup",
-  storePriceOnce: "€ 29 Sekali Bayar",
-  storeDescription:
-    "Buka pengalaman penuh Tapy dengan sekali pembelian — tanpa langganan berulang.",
-  storeFeature1: "Lembar perhitungan lokal & sinkronisasi cloud tanpa batas",
-  storeFeature2:
-    "Konversi {fiat} mata uang Fiat & {crypto} Kripto secara real-time",
-  storeFeature3:
-    "Variabel global, ticker saham langsung & cadangan buku lembar JSON",
-  storeFeature4: "Termasuk semua pembaruan macOS & Web di masa mendatang",
-  buyNowButton: "Beli Sekarang — € 29",
-  restorePurchasesButton: "Pulihkan Pembelian",
-  orMonthlyLabel: "atau € 2,99 / bulan",
   aboutTagline:
     "Kalkulator catatan pintar untuk matematika sehari-hari, mata uang & kripto.",
   aboutTabLinks: "Tautan",

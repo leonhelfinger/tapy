@@ -21,7 +21,6 @@ describe("Währungszahlen in UI-Texten", () => {
     const parameterizedKeys = [
       "settings.dataSources.autoUpdateRatesDescription",
       "settings.dataSources.fiatCryptoSummary",
-      "settings.store.storeFeature2",
     ] as const;
     for (const locale of Object.keys(TRANSLATIONS_BY_LOCALE) as Array<
       keyof typeof TRANSLATIONS_BY_LOCALE

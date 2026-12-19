@@ -10,7 +10,6 @@ import {
   PaletteIcon,
   SettingsIcon,
   SlidersHorizontalIcon,
-  StoreIcon,
   TypeIcon,
 } from "lucide-react";
 import { SettingsTranslationPath, TranslateFn } from "@/lib/i18n";
@@ -26,7 +25,6 @@ export type SettingsTabId =
   | "dates-times"
   | "money"
   | "currencies"
-  | "store"
   | "about";
 
 export interface SettingsNavItem {
@@ -114,12 +112,6 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
     groupLabelPath: "settings.nav.groupTapy",
     items: [
-      {
-        id: "store",
-        labelPath: "settings.nav.store",
-        icon: StoreIcon,
-        iconBgClass: "bg-icon-gray",
-      },
       {
         id: "about",
         labelPath: "settings.nav.about",

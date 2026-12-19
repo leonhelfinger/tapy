@@ -158,7 +158,6 @@ export interface TranslationDictionary {
   readonly tabDatesTimes: string;
   readonly tabMoney: string;
   readonly tabCurrencies: string;
-  readonly tabStore: string;
   readonly tabAbout: string;
   readonly languageTitle: string;
   readonly languageDescription: string;
@@ -314,16 +313,6 @@ export interface TranslationDictionary {
   readonly fetchLatestRates: string;
   readonly currencyAssetColumn: string;
   readonly usdEquivalentColumn: string;
-  readonly storeLifetimeTitle: string;
-  readonly storePriceOnce: string;
-  readonly storeDescription: string;
-  readonly storeFeature1: string;
-  readonly storeFeature2: string;
-  readonly storeFeature3: string;
-  readonly storeFeature4: string;
-  readonly buyNowButton: string;
-  readonly restorePurchasesButton: string;
-  readonly orMonthlyLabel: string;
   readonly aboutTagline: string;
   readonly aboutTabLinks: string;
   readonly aboutTabPeople: string;
@@ -397,7 +386,6 @@ export const SETTINGS_PATH_TO_KEY = {
   "settings.nav.datesTimes": "tabDatesTimes",
   "settings.nav.money": "tabMoney",
   "settings.nav.currencies": "tabCurrencies",
-  "settings.nav.store": "tabStore",
   "settings.nav.about": "tabAbout",
   "settings.general.languageTitle": "languageTitle",
   "settings.general.languageDescription": "languageDescription",
@@ -558,16 +546,6 @@ export const SETTINGS_PATH_TO_KEY = {
   "settings.dataSources.fetchLatestRates": "fetchLatestRates",
   "settings.dataSources.currencyAssetColumn": "currencyAssetColumn",
   "settings.dataSources.usdEquivalentColumn": "usdEquivalentColumn",
-  "settings.store.storeLifetimeTitle": "storeLifetimeTitle",
-  "settings.store.storePriceOnce": "storePriceOnce",
-  "settings.store.storeDescription": "storeDescription",
-  "settings.store.storeFeature1": "storeFeature1",
-  "settings.store.storeFeature2": "storeFeature2",
-  "settings.store.storeFeature3": "storeFeature3",
-  "settings.store.storeFeature4": "storeFeature4",
-  "settings.store.buyNowButton": "buyNowButton",
-  "settings.store.restorePurchasesButton": "restorePurchasesButton",
-  "settings.store.orMonthlyLabel": "orMonthlyLabel",
   "settings.about.aboutTagline": "aboutTagline",
   "settings.about.aboutTabLinks": "aboutTabLinks",
   "settings.about.aboutTabPeople": "aboutTabPeople",
