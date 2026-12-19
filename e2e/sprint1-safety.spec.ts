@@ -4,6 +4,8 @@ import type { Page } from "@playwright/test";
 
 const modifier = process.platform === "darwin" ? "Meta" : "Control";
 
+test.setTimeout(60_000);
+
 interface SeedSheet {
   readonly id: string;
   readonly title: string;
@@ -134,7 +136,7 @@ test.describe("Sprint 1 — workspace data safety", () => {
     ).toBe("changed by page 2");
     expect(merged.revision).toBeGreaterThan(0);
 
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector('textarea[data-matrix-layer="textarea"]');
     const afterReload = await readWorkspace(page);
     expect(

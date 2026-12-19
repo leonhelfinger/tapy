@@ -52,16 +52,37 @@ export function CommandSearchModal(
 
   const [query, setQuery] = React.useState<string>("");
   const [showPreview, setShowPreview] = React.useState<boolean>(true);
-  const [hoveredSheet, setHoveredSheet] = React.useState<SheetDocument | null>(
-    null
+  const selectionKey = React.useMemo(
+    () =>
+      `${query}\u0000${open ? "1" : "0"}\u0000${sheets
+        .map((sheet) => sheet.id)
+        .join("\u0000")}`,
+    [query, sheets, open]
   );
+  const [selection, setSelection] = React.useState<{
+    readonly key: string;
+    readonly index: number;
+  }>(() => ({ key: selectionKey, index: 0 }));
+  const selectedIndex = selection.key === selectionKey ? selection.index : 0;
 
   const grouped = React.useMemo(
     () => partitionSheets(sheets, query),
     [sheets, query]
   );
+  const visibleSheets = React.useMemo(
+    () => [...grouped.today, ...grouped.past30Days, ...grouped.older],
+    [grouped]
+  );
+  const activeIndex =
+    visibleSheets.length === 0
+      ? -1
+      : Math.min(selectedIndex, visibleSheets.length - 1);
+  const activePreview =
+    activeIndex >= 0 ? (visibleSheets[activeIndex] ?? null) : null;
 
-  const activePreview = hoveredSheet ?? sheets[0] ?? null;
+  const setSelectedIndex = (nextIndex: number): void => {
+    setSelection({ key: selectionKey, index: nextIndex });
+  };
 
   const handleSelect = (sheet: SheetDocument, inNewTab = false): void => {
     if (inNewTab) {
@@ -72,10 +93,33 @@ export function CommandSearchModal(
     onOpenChange(false);
   };
 
+  const handleHover = (sheet: SheetDocument): void => {
+    const index = visibleSheets.findIndex((entry) => entry.id === sheet.id);
+    if (index >= 0) setSelectedIndex(index);
+  };
+
+  const moveSelection = (nextIndex: number): void => {
+    if (visibleSheets.length === 0) return;
+    const length = visibleSheets.length;
+    setSelectedIndex(((nextIndex % length) + length) % length);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent): void => {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && activePreview) {
+    if (e.key === "ArrowDown" && visibleSheets.length > 0) {
       e.preventDefault();
-      handleSelect(activePreview, true);
+      moveSelection(activeIndex + 1);
+    } else if (e.key === "ArrowUp" && visibleSheets.length > 0) {
+      e.preventDefault();
+      moveSelection(activeIndex - 1);
+    } else if (e.key === "Home" && visibleSheets.length > 0) {
+      e.preventDefault();
+      setSelectedIndex(0);
+    } else if (e.key === "End" && visibleSheets.length > 0) {
+      e.preventDefault();
+      setSelectedIndex(visibleSheets.length - 1);
+    } else if (e.key === "Enter" && activePreview) {
+      e.preventDefault();
+      handleSelect(activePreview, e.metaKey || e.ctrlKey);
     } else if (e.key === "l" && (e.metaKey || e.ctrlKey) && activePreview) {
       e.preventDefault();
       onCopyLink(activePreview.id);
@@ -143,21 +187,21 @@ export function CommandSearchModal(
               title={isEnglish ? "Today" : "Heute"}
               sheets={grouped.today}
               selectedId={activePreview?.id ?? null}
-              onHover={setHoveredSheet}
+              onHover={handleHover}
               onSelect={(s) => handleSelect(s, false)}
             />
             <SheetGroupSection
               title={isEnglish ? "Past 30 days" : "Letzte 30 Tage"}
               sheets={grouped.past30Days}
               selectedId={activePreview?.id ?? null}
-              onHover={setHoveredSheet}
+              onHover={handleHover}
               onSelect={(s) => handleSelect(s, false)}
             />
             <SheetGroupSection
               title={isEnglish ? "Older" : "Älter"}
               sheets={grouped.older}
               selectedId={activePreview?.id ?? null}
-              onHover={setHoveredSheet}
+              onHover={handleHover}
               onSelect={(s) => handleSelect(s, false)}
             />
           </ScrollArea>

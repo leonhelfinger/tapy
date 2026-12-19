@@ -15,7 +15,7 @@ export interface ShellWorkspaceArgs {
   readonly locale: AppLocale;
   readonly translations: TranslationDictionary;
   readonly onSelectSheet: (sheetId: string) => void;
-  readonly onRequestRename: () => void;
+  readonly onRequestRename: (sheet: SheetDocument) => void;
   readonly onDeleteSheet: (sheetId: string) => void;
   readonly onMoveSheetToFolder: (sheetId: string, folderId: string) => void;
   readonly onDuplicateSheet: (sheetId: string) => void;
@@ -58,15 +58,16 @@ export function createShellWorkspaceView(
   return {
     /* Ohne offene Ansicht gibt es keinen Tab: er entsteht erst mit dem
        Klick auf die Zeile in der Seitenleiste. */
-    viewTab: shell.view === "my-sheets"
-      ? {
-          label: translations.mySheets,
-          icon: <FileTextIcon className="size-4" />,
-          isActive: shell.isMySheetsActive,
-          onSelect: shell.openMySheets,
-          onClose: shell.closeView,
-        }
-      : undefined,
+    viewTab:
+      shell.view === "my-sheets"
+        ? {
+            label: translations.mySheets,
+            icon: <FileTextIcon className="size-4" />,
+            isActive: shell.isMySheetsActive,
+            onSelect: shell.openMySheets,
+            onClose: shell.closeView,
+          }
+        : undefined,
     isMySheetsOpen,
     mySheets: (
       <MySheetsView
@@ -87,7 +88,7 @@ export function createShellWorkspaceView(
         filter={shell.filter}
         onFilterChange={shell.setFilter}
         onSelectSheet={args.onSelectSheet}
-        onRequestRename={() => args.onRequestRename()}
+        onRequestRename={(sheet) => args.onRequestRename(sheet)}
         onDeleteSheet={args.onDeleteSheet}
         onMoveSheetToFolder={args.onMoveSheetToFolder}
         onSetSheetTags={args.onSetSheetTags}

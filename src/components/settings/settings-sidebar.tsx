@@ -62,7 +62,7 @@ export function SettingsLeftSidebar({
   const isEnglish = settings.language === "en";
 
   return (
-    <aside className="flex w-56 shrink-0 flex-col justify-between border-e border-hairline bg-chip-surface p-3">
+    <aside className="hidden w-56 shrink-0 flex-col justify-between border-e border-hairline bg-chip-surface p-3 sm:flex">
       {accountsEnabled && (
         <button
           type="button"
