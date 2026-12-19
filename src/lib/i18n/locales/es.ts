@@ -372,4 +372,67 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
     "No se pudo importar esta copia. El archivo no se puede leer o tiene un formato no válido.",
   backupImportSuccess: "Copia importada",
   sheetDuplicateSuffix: "(Copia)",
+
+  calcErrorUnknownVariable:
+    "Variable o referencia de línea desconocida: {name}",
+  calcErrorUnexpectedEnd: "Fin inesperado de la expresión",
+  calcErrorMissingClosingParenthesis: "Falta el paréntesis de cierre ')'",
+  calcErrorMissingTargetCurrency:
+    "Falta la moneda de destino para la conversión",
+  calcErrorUnexpectedToken: "Token inesperado: {token}",
+  calcErrorUnexpectedTokenAtEnd:
+    'Token inesperado al final de la línea: "{token}"',
+  calcErrorDivisionByZero: "No se permite dividir entre 0",
+  calcErrorUnknownOperator: "Operador desconocido: {operator}",
+  calcErrorInvalidPercentageOperation:
+    "Operación porcentual no válida: {operator}",
+  calcErrorUnknownCurrency: "Moneda desconocida: {currency}",
+  calcErrorCurrencyWithoutRate: "Sin tipo de cambio para {currency}",
+  calcErrorExchangeRateUnavailable:
+    "Tipo de cambio para {currency} no disponible",
+  calcErrorCircularLineReference:
+    "No se permite una referencia circular o hacia adelante a la línea {line}",
+  calcErrorMissingLineReference:
+    "La línea {line} no existe o no tiene resultado",
+  calcErrorNoPreviousResult: "No se encontró una línea de resultado anterior",
+  calcErrorInvalidOperationNan: "Operación matemática no válida (NaN)",
+  calcErrorNumericOverflow: "Desbordamiento numérico (infinito)",
+
+  historyCurrentAuthor: "Autor actual",
+  historyTitle: "Novedades e historial",
+  historyLastEdited: "Última edición:",
+  historyStatistics: "Estadísticas:",
+  historyWords: "palabras",
+  historyChars: "caracteres",
+  historyVersionSnapshots: "Instantáneas de versión",
+  historyAuthor: "Autor",
+  historyCurrent: "Actual",
+  historyEmptyContent: "(contenido vacío)",
+  historyRestore: "Restaurar",
+  commandSearchPlaceholder: "Buscar hojas...",
+  commandSearchOpenInNewTab: "Abrir en pestaña nueva",
+  commandSearchCopyLink: "Copiar enlace",
+  commandSearchLabel: "Búsqueda de comandos",
+  commandSearchSelectPreview: "Selecciona una hoja para previsualizar",
+  commandSearchEmptySheet: "(Hoja vacía)",
+  commandSearchNewSheet: "Nueva hoja",
+  commandSearchToday: "Hoy",
+  commandSearchPast30Days: "Últimos 30 días",
+  commandSearchOlder: "Anteriores",
+  commandSearchLinkCopied: "¡Enlace copiado al portapapeles!",
+  commandSearchTogglePreview: "Alternar vista previa",
+  commandSearchTitle: "Búsqueda de comandos",
+  commandSearchDescription:
+    "Busca y abre hojas en pestañas o mira vistas previas",
+
+  recentSheetsTitle: "Hojas recientes",
+  recentSheetsRename: "Cambiar nombre",
+  recentSheetsMore: "+{count} más...",
+  hideTotal: "Ocultar total",
+  resizeSidebarLabel: "Arrastra para cambiar el tamaño de la barra lateral",
+  resizeResultsLabel: "Arrastra para cambiar el tamaño de los resultados",
+  exchangeRatesSnapshotHeading:
+    "Tipos de cambio (instantánea del día de lanzamiento)",
+  liveRatesNotIncluded:
+    "Los tipos de cambio en vivo no forman parte de Tapy 1.0. La calculadora usa los tipos de referencia fijos que se muestran abajo.",
 };

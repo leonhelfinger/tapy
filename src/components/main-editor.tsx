@@ -4,6 +4,7 @@ import * as React from "react";
 import { DesktopResizableWorkspace } from "@/components/editor/desktop-workspace";
 import { PersistenceWarning } from "@/components/editor/persistence-warning";
 import { WorkspaceRecoveryDialog } from "@/components/editor/workspace-recovery-dialog";
+import { HtmlLangSync } from "@/components/html-lang-sync";
 import { createShellWorkspaceView } from "@/components/my-sheets/shell-workspace-view";
 import { ShellFooterBar } from "@/components/shell/shell-footer-bar";
 import { MobileWorkspace } from "@/components/editor/mobile-workspace";
@@ -180,6 +181,7 @@ function MainEditorComponent(props: MainEditorProps): React.JSX.Element {
     >
       <PersistenceWarning />
       <WorkspaceRecoveryDialog />
+      <HtmlLangSync />
       {isMobile ? (
         <MobileWorkspace {...workspaceProps} />
       ) : (

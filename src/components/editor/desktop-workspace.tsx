@@ -99,7 +99,6 @@ export function DesktopResizableWorkspace(
   const { canGoBack, canGoForward, goBack, goForward } =
     useSheetHistoryNavigation(activeSheet?.id ?? null, props.onSelectSheet);
 
-  const isEnglish = props.settings.language === "en";
   const resultsColorId = props.settings.syntaxColors?.results ?? "blue";
   const resultsColorClass = getResultsColorClass(resultsColorId);
   const matrixAttributes = getEditorMatrixAttributes(props.settings);
@@ -154,7 +153,6 @@ export function DesktopResizableWorkspace(
               isOpen={isLeftOpen}
               width={leftWidth}
               isDragging={isDragging}
-              isEnglish={isEnglish}
               sidebar={props.sidebar}
               onResizeStart={handleLeftResizeStart}
               onSetWidth={setLeftWidth}
@@ -175,58 +173,56 @@ export function DesktopResizableWorkspace(
                 />
               ) : (
                 <>
-              <main
-                className={cn(
-                  "h-full flex-1 min-w-0 overflow-hidden bg-transparent flex flex-col relative",
-                  !isDragging && "transition-[flex] duration-200 ease-out"
-                )}
-              >
-                <div className="flex h-full min-h-0 flex-1 overflow-hidden relative bg-card">
-                  <NotepadEditor
-                    content={props.content}
-                    lineCount={props.evaluatedLines.length}
-                    activeLineIndex={props.interactions.activeLineIndex}
-                    settings={props.settings}
-                    readOnly={Boolean(activeSheet.isLocked)}
-                    placeholder={props.translations.editorPlaceholder}
-                    ariaLabel={props.translations.editorAriaLabel}
-                    textareaRef={props.interactions.textareaRef}
-                    gutterRef={props.interactions.gutterRef}
-                    backdropRef={props.interactions.backdropRef}
-                    onScroll={props.interactions.syncFromEditor}
-                    onChangeContent={props.interactions.handleTextChange}
-                    onUpdateCursor={props.interactions.handleCursorUpdate}
-                    onKeyDown={props.interactions.handleKeyDown}
-                  />
-
-                  {!isRightOpen && props.settings.showFloatingTotal && (
-                    <div className="absolute right-4 bottom-4 z-20 pointer-events-none flex justify-end">
-                      <FloatingTotalWidget
-                        formattedTotal={props.formattedTotal}
-                        resultsColorClass={resultsColorClass}
-                        translations={props.translations}
-                        activeSheetId={activeSheet.id}
-                        isEnglish={isEnglish}
+                  <main
+                    className={cn(
+                      "h-full flex-1 min-w-0 overflow-hidden bg-transparent flex flex-col relative",
+                      !isDragging && "transition-[flex] duration-200 ease-out"
+                    )}
+                  >
+                    <div className="flex h-full min-h-0 flex-1 overflow-hidden relative bg-card">
+                      <NotepadEditor
+                        content={props.content}
+                        lineCount={props.evaluatedLines.length}
+                        activeLineIndex={props.interactions.activeLineIndex}
+                        settings={props.settings}
+                        readOnly={Boolean(activeSheet.isLocked)}
+                        placeholder={props.translations.editorPlaceholder}
+                        ariaLabel={props.translations.editorAriaLabel}
+                        textareaRef={props.interactions.textareaRef}
+                        gutterRef={props.interactions.gutterRef}
+                        backdropRef={props.interactions.backdropRef}
+                        onScroll={props.interactions.syncFromEditor}
+                        onChangeContent={props.interactions.handleTextChange}
+                        onUpdateCursor={props.interactions.handleCursorUpdate}
+                        onKeyDown={props.interactions.handleKeyDown}
                       />
-                    </div>
-                  )}
-                </div>
-              </main>
 
-              <DesktopRightResultsIsland
-                isOpen={isRightOpen}
-                width={rightWidth}
-                isDragging={isDragging}
-                isEnglish={isEnglish}
-                activeSheetId={activeSheet.id}
-                evaluatedLines={props.evaluatedLines}
-                formattedTotal={props.formattedTotal}
-                settings={props.settings}
-                translations={props.translations}
-                interactions={props.interactions}
-                onResizeStart={handleRightResizeStart}
-                onSetWidth={setRightWidth}
-              />
+                      {!isRightOpen && props.settings.showFloatingTotal && (
+                        <div className="absolute right-4 bottom-4 z-20 pointer-events-none flex justify-end">
+                          <FloatingTotalWidget
+                            formattedTotal={props.formattedTotal}
+                            resultsColorClass={resultsColorClass}
+                            translations={props.translations}
+                            activeSheetId={activeSheet.id}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </main>
+
+                  <DesktopRightResultsIsland
+                    isOpen={isRightOpen}
+                    width={rightWidth}
+                    isDragging={isDragging}
+                    activeSheetId={activeSheet.id}
+                    evaluatedLines={props.evaluatedLines}
+                    formattedTotal={props.formattedTotal}
+                    settings={props.settings}
+                    translations={props.translations}
+                    interactions={props.interactions}
+                    onResizeStart={handleRightResizeStart}
+                    onSetWidth={setRightWidth}
+                  />
                 </>
               )}
             </div>

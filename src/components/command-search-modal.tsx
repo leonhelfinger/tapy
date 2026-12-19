@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/settings-store";
 import { SheetDocument } from "@/types/sheets";
 
 export { partitionSheets, SheetGroupSection, SearchModalFooter, PreviewPane };
@@ -29,7 +30,6 @@ export interface CommandSearchModalProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly sheets: ReadonlyArray<SheetDocument>;
-  readonly isEnglish?: boolean;
   readonly onSelectSheet: (sheetId: string) => void;
   readonly onOpenInNewTab: (sheetId: string) => void;
   readonly onCreateNewSheet: () => void;
@@ -43,13 +43,13 @@ export function CommandSearchModal(
     open,
     onOpenChange,
     sheets,
-    isEnglish = false,
     onSelectSheet,
     onOpenInNewTab,
     onCreateNewSheet,
     onCopyLink,
   } = props;
 
+  const translations = useTranslations();
   const [query, setQuery] = React.useState<string>("");
   const [showPreview, setShowPreview] = React.useState<boolean>(true);
   const selectionKey = React.useMemo(
@@ -134,9 +134,9 @@ export function CommandSearchModal(
         onKeyDown={handleKeyDown}
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Command Search</DialogTitle>
+          <DialogTitle>{translations.commandSearchTitle}</DialogTitle>
           <DialogDescription>
-            Search and open sheets in tabs or view previews
+            {translations.commandSearchDescription}
           </DialogDescription>
         </DialogHeader>
 
@@ -146,9 +146,7 @@ export function CommandSearchModal(
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                isEnglish ? "Search sheets..." : "Sheets durchsuchen..."
-              }
+              placeholder={translations.commandSearchPlaceholder}
               data-palette-input=""
               className="h-8 border-hairline-strong bg-chip-surface ps-7 text-ui"
               autoFocus
@@ -158,7 +156,7 @@ export function CommandSearchModal(
             variant="ghost"
             size="icon-xs"
             onClick={() => setShowPreview((prev) => !prev)}
-            aria-label="Toggle preview"
+            aria-label={translations.commandSearchTogglePreview}
             className={cn(
               "text-muted-foreground",
               showPreview && "bg-surface-selected text-foreground"
@@ -180,25 +178,25 @@ export function CommandSearchModal(
                 className="flex h-(--height-palette-row) w-full items-center gap-2 rounded-md px-3 text-ui font-medium text-foreground transition-colors duration-100 hover:bg-surface-hover"
               >
                 <FilePlusIcon className="size-4 text-primary" />
-                <span>{isEnglish ? "New sheet" : "Neues Sheet"}</span>
+                <span>{translations.commandSearchNewSheet}</span>
               </button>
             </div>
             <SheetGroupSection
-              title={isEnglish ? "Today" : "Heute"}
+              title={translations.commandSearchToday}
               sheets={grouped.today}
               selectedId={activePreview?.id ?? null}
               onHover={handleHover}
               onSelect={(s) => handleSelect(s, false)}
             />
             <SheetGroupSection
-              title={isEnglish ? "Past 30 days" : "Letzte 30 Tage"}
+              title={translations.commandSearchPast30Days}
               sheets={grouped.past30Days}
               selectedId={activePreview?.id ?? null}
               onHover={handleHover}
               onSelect={(s) => handleSelect(s, false)}
             />
             <SheetGroupSection
-              title={isEnglish ? "Older" : "Älter"}
+              title={translations.commandSearchOlder}
               sheets={grouped.older}
               selectedId={activePreview?.id ?? null}
               onHover={handleHover}
@@ -206,12 +204,10 @@ export function CommandSearchModal(
             />
           </ScrollArea>
 
-          {showPreview && (
-            <PreviewPane sheet={activePreview} isEnglish={isEnglish} />
-          )}
+          {showPreview && <PreviewPane sheet={activePreview} />}
         </div>
 
-        <SearchModalFooter isEnglish={isEnglish} />
+        <SearchModalFooter />
       </DialogContent>
     </Dialog>
   );

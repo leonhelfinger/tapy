@@ -30,7 +30,6 @@ export interface FloatingTotalWidgetProps {
   readonly resultsColorClass: string;
   readonly translations: TranslationDictionary;
   readonly activeSheetId: string;
-  readonly isEnglish: boolean;
   readonly className?: string;
 }
 
@@ -43,7 +42,7 @@ export function FloatingTotalWidget(
     return null;
   }
 
-  const hideLabel = props.isEnglish ? "Hide total" : "Total ausblenden";
+  const hideLabel = props.translations.hideTotal;
 
   return (
     <div

@@ -7,6 +7,7 @@ import {
 import type { NumberFormatLocale } from "@/types/formatting";
 import { isIso4217CurrencyCode } from "@/types/currency-codes";
 import { isRelativeLineReference } from "./context";
+import { calculationError } from "./errors";
 
 export const COMMENT_PREFIX_PATTERN = /^(?:\/\/|#|--)/;
 export const DEFAULT_NUMBER_FORMAT_LOCALE: NumberFormatLocale = "de-DE";
@@ -79,9 +80,19 @@ export function assertCurrencyCodeHasRate(
   const status = classifyCurrencyCode(currencyCode);
   if (status === "supported") return;
   if (status === "knownWithoutRate" && currencyCode !== undefined) {
-    throw new Error(`Kein Kurs für ${currencyCode.toUpperCase()}`);
+    throw calculationError(
+      "currency-without-rate",
+      `Kein Kurs für ${currencyCode.toUpperCase()}`,
+      { currency: currencyCode.toUpperCase() }
+    );
   }
-  throw new Error(`Unbekannte Währung: ${tokenValue}`);
+  throw calculationError(
+    "unknown-currency",
+    `Unbekannte Währung: ${tokenValue}`,
+    {
+      currency: tokenValue,
+    }
+  );
 }
 export const WHITESPACE_OR_PUNCTUATION_PATTERN = /^[\s,;:&]+/;
 

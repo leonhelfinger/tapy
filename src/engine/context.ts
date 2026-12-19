@@ -1,3 +1,4 @@
+import { calculationError } from "./errors";
 import {
   CurrencyRatesMap,
   DEFAULT_FALLBACK_RATES_IN_USD,
@@ -61,7 +62,9 @@ const LEADING_IDENTIFIER_PATTERN = /^\s*(\p{L}[\p{L}\p{N}_]*)/u;
  */
 export function isSumAccumulatorLine(lineText: string): boolean {
   const matchResult = LEADING_IDENTIFIER_PATTERN.exec(lineText);
-  return matchResult !== null && isSumAccumulatorReference(matchResult[1] ?? "");
+  return (
+    matchResult !== null && isSumAccumulatorReference(matchResult[1] ?? "")
+  );
 }
 
 /**
@@ -107,7 +110,11 @@ export class CalculationContext {
     const toRate = this.getExchangeRateInUsd(toCode);
     if (!fromRate || !toRate) {
       const missing = !fromRate ? fromCode : toCode;
-      throw new Error(`Wechselkurs für ${missing} nicht verfügbar`);
+      throw calculationError(
+        "exchange-rate-unavailable",
+        `Wechselkurs für ${missing} nicht verfügbar`,
+        { currency: missing }
+      );
     }
     return (amount * fromRate) / toRate;
   }
@@ -211,18 +218,25 @@ export class CalculationContext {
       const stored = this.getLineResultValue(lineIndex);
       if (stored !== undefined) return stored;
       if (lineIndex >= currentLineIndex) {
-        throw new Error(
-          `Zirkuläre oder Vorwärtsreferenz auf Zeile ${lineIndex} nicht erlaubt`
+        throw calculationError(
+          "circular-line-reference",
+          `Zirkuläre oder Vorwärtsreferenz auf Zeile ${lineIndex} nicht erlaubt`,
+          { line: lineIndex }
         );
       }
-      throw new Error(
-        `Zeile ${lineIndex} existiert nicht oder liefert kein Ergebnis`
+      throw calculationError(
+        "missing-line-reference",
+        `Zeile ${lineIndex} existiert nicht oder liefert kein Ergebnis`,
+        { line: lineIndex }
       );
     }
     if (isRelativeLineReference(referenceName)) {
       const stored = this.getPreviousLineResultValue(currentLineIndex);
       if (!stored) {
-        throw new Error("Keine vorherige Ergebniszeile gefunden");
+        throw calculationError(
+          "no-previous-result",
+          "Keine vorherige Ergebniszeile gefunden"
+        );
       }
       return stored;
     }

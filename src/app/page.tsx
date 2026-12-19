@@ -236,7 +236,6 @@ export default function TapyPage(): React.JSX.Element {
           open
           onOpenChange={setIsCommandSearchOpen}
           sheets={sheetsState.sheets}
-          isEnglish={settings.language === "en"}
           onSelectSheet={sheetsState.selectSheet}
           onOpenTab={sheetsState.openTab}
           onCreateSheet={sheetsState.createSheet}

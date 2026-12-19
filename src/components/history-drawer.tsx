@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { AppLocale } from "@/lib/i18n";
 import { formatRelativeTimestamp } from "@/lib/sheet-utils";
+import { useTranslations } from "@/lib/settings-store";
 import { SheetDocument, SheetHistoryEntry } from "@/types/sheets";
 
 export interface HistoryDrawerProps {
@@ -32,7 +33,7 @@ export interface HistoryDrawerProps {
 
 export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
   const { open, onOpenChange, sheet, onRestoreVersion, locale = "de" } = props;
-  const isEnglish = locale === "en";
+  const translations = useTranslations();
 
   const wordsCount = React.useMemo(() => {
     return sheet.content.trim()
@@ -52,10 +53,10 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
         content: sheet.content,
         characterCount: sheet.content.length,
         wordCount: wordsCount,
-        editedBy: isEnglish ? "Current author" : "Aktueller Autor",
+        editedBy: translations.historyCurrentAuthor,
       },
     ];
-  }, [sheet, wordsCount, isEnglish]);
+  }, [sheet, wordsCount, translations.historyCurrentAuthor]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -66,9 +67,7 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
         <SheetHeader>
           <div className="flex items-center gap-2">
             <HistoryIcon className="size-4 text-primary" />
-            <SheetTitle>
-              {isEnglish ? "Updates & History" : "Verlauf & Versionen"}
-            </SheetTitle>
+            <SheetTitle>{translations.historyTitle}</SheetTitle>
           </div>
           <SheetDescription className="truncate font-medium text-foreground">
             {sheet.title}
@@ -79,7 +78,7 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
           <div className="flex items-center justify-between pb-1.5 text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <ClockIcon className="size-3.5" />
-              {isEnglish ? "Last edited:" : "Zuletzt bearbeitet:"}
+              {translations.historyLastEdited}
             </span>
             <span className="font-medium text-foreground">
               {formatRelativeTimestamp(sheet.updatedAt, locale)}
@@ -88,11 +87,11 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <FileTextIcon className="size-3.5" />
-              {isEnglish ? "Statistics:" : "Statistik:"}
+              {translations.historyStatistics}
             </span>
             <span className="font-medium text-foreground">
-              {wordsCount} {isEnglish ? "words" : "Wörter"} ·{" "}
-              {sheet.content.length} {isEnglish ? "chars" : "Zeichen"}
+              {wordsCount} {translations.historyWords} · {sheet.content.length}{" "}
+              {translations.historyChars}
             </span>
           </div>
         </div>
@@ -101,7 +100,7 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
 
         <div className="flex flex-1 flex-col overflow-hidden">
           <span className="px-1 pb-2 text-meta font-medium text-muted-foreground">
-            {isEnglish ? "Version snapshots" : "Änderungsverlauf"}
+            {translations.historyVersionSnapshots}
           </span>
           <ScrollArea className="flex-1 pr-3">
             <div className="flex flex-col gap-2.5">
@@ -113,10 +112,10 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-ui font-medium text-foreground">
                       <UserIcon className="size-3 text-muted-foreground" />
-                      {entry.editedBy || (isEnglish ? "Author" : "Autor")}
+                      {entry.editedBy || translations.historyAuthor}
                       {index === 0 && (
                         <span className="rounded bg-primary/10 px-1.5 py-0.5 text-meta text-primary font-normal">
-                          {isEnglish ? "Current" : "Aktuell"}
+                          {translations.historyCurrent}
                         </span>
                       )}
                     </span>
@@ -128,15 +127,15 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
                   <p className="line-clamp-2 font-mono text-meta text-muted-foreground bg-muted/60 rounded p-1.5">
                     {entry.content.slice(0, 120) || (
                       <span className="italic text-muted-foreground">
-                        {isEnglish ? "(empty content)" : "(leerer Inhalt)"}
+                        {translations.historyEmptyContent}
                       </span>
                     )}
                   </p>
 
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-meta text-muted-foreground">
-                      {entry.wordCount} {isEnglish ? "words" : "Wörter"} ·{" "}
-                      {entry.characterCount} {isEnglish ? "chars" : "Zeichen"}
+                      {entry.wordCount} {translations.historyWords} ·{" "}
+                      {entry.characterCount} {translations.historyChars}
                     </span>
                     {onRestoreVersion && index > 0 && (
                       <Button
@@ -149,7 +148,7 @@ export function HistoryDrawer(props: HistoryDrawerProps): React.JSX.Element {
                         className="opacity-0 group-hover:opacity-100 transition-opacity"
                       >
                         <RotateCcwIcon data-icon="inline-start" />
-                        {isEnglish ? "Restore" : "Wiederherstellen"}
+                        {translations.historyRestore}
                       </Button>
                     )}
                   </div>

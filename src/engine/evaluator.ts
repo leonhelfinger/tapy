@@ -1,6 +1,7 @@
 import { LineCalculationResult } from "@/types/calculation";
 import { Token } from "@/types/tokens";
 import { CalculationContext } from "./context";
+import { CalculationError } from "./errors";
 import { formatCalculatedValue } from "./evaluator-formatting";
 import { ExpressionParser } from "./evaluator-parser";
 import { isCommentLine, tokenizeExpressionLine } from "./lexer";
@@ -183,6 +184,9 @@ function executeEvaluation(
       errorMessage: Number.isNaN(finalNumber)
         ? "Ungültige mathematische Operation (NaN)"
         : "Numerischer Überlauf (Unendlich)",
+      errorCode: Number.isNaN(finalNumber)
+        ? "invalid-operation-nan"
+        : "numeric-overflow",
     };
   }
 
@@ -225,6 +229,14 @@ export function evaluateExpressionLine(
   try {
     return executeEvaluation(prepared, context, currentLineIndex);
   } catch (evaluationError) {
+    if (evaluationError instanceof CalculationError) {
+      return {
+        status: "Error",
+        errorMessage: evaluationError.message,
+        errorCode: evaluationError.code,
+        errorParams: evaluationError.params,
+      };
+    }
     const message =
       evaluationError instanceof Error
         ? evaluationError.message

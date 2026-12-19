@@ -95,52 +95,51 @@ export function MobileWorkspace(
           />
         ) : (
           <>
-        <div className="flex h-full min-h-0 w-[65%] min-w-0 flex-1 overflow-hidden">
-          <NotepadEditor
-            content={props.content}
-            lineCount={props.evaluatedLines.length}
-            activeLineIndex={props.interactions.activeLineIndex}
-            settings={props.settings}
-            readOnly={Boolean(activeSheet.isLocked)}
-            placeholder={props.translations.editorPlaceholder}
-            ariaLabel={props.translations.editorAriaLabel}
-            textareaRef={props.interactions.textareaRef}
-            gutterRef={props.interactions.gutterRef}
-            backdropRef={props.interactions.backdropRef}
-            onScroll={props.interactions.syncFromEditor}
-            onChangeContent={props.interactions.handleTextChange}
-            onUpdateCursor={props.interactions.handleCursorUpdate}
-            onKeyDown={props.interactions.handleKeyDown}
-          />
-        </div>
-        <div className="relative flex h-full min-h-0 w-[35%] min-w-0 shrink-0 flex-col overflow-hidden border-s border-hairline bg-transparent">
-          <ResultsOutputColumn
-            hasHeader={true}
-            hideFloatingTotal={true}
-            evaluatedLines={props.evaluatedLines}
-            formattedTotal={props.formattedTotal}
-            copiedLineIndex={props.interactions.copiedLineIndex}
-            settings={props.settings}
-            translations={props.translations}
-            activeSheetId={activeSheet.id}
-            resultsRef={props.interactions.resultsRef}
-            onScroll={props.interactions.syncFromResults}
-            onTriggerAction={props.interactions.handleAnswerAction}
-          />
-        </div>
-        {props.settings.showFloatingTotal && (
-          <div className="absolute right-3 bottom-3 z-20 pointer-events-none flex justify-end max-w-[calc(100%-1.5rem)]">
-            <FloatingTotalWidget
-              formattedTotal={props.formattedTotal}
-              resultsColorClass={getResultsColorClass(
-                props.settings.syntaxColors?.results ?? "blue"
-              )}
-              translations={props.translations}
-              activeSheetId={activeSheet.id}
-              isEnglish={props.settings.language === "en"}
-            />
-          </div>
-        )}
+            <div className="flex h-full min-h-0 w-[65%] min-w-0 flex-1 overflow-hidden">
+              <NotepadEditor
+                content={props.content}
+                lineCount={props.evaluatedLines.length}
+                activeLineIndex={props.interactions.activeLineIndex}
+                settings={props.settings}
+                readOnly={Boolean(activeSheet.isLocked)}
+                placeholder={props.translations.editorPlaceholder}
+                ariaLabel={props.translations.editorAriaLabel}
+                textareaRef={props.interactions.textareaRef}
+                gutterRef={props.interactions.gutterRef}
+                backdropRef={props.interactions.backdropRef}
+                onScroll={props.interactions.syncFromEditor}
+                onChangeContent={props.interactions.handleTextChange}
+                onUpdateCursor={props.interactions.handleCursorUpdate}
+                onKeyDown={props.interactions.handleKeyDown}
+              />
+            </div>
+            <div className="relative flex h-full min-h-0 w-[35%] min-w-0 shrink-0 flex-col overflow-hidden border-s border-hairline bg-transparent">
+              <ResultsOutputColumn
+                hasHeader={true}
+                hideFloatingTotal={true}
+                evaluatedLines={props.evaluatedLines}
+                formattedTotal={props.formattedTotal}
+                copiedLineIndex={props.interactions.copiedLineIndex}
+                settings={props.settings}
+                translations={props.translations}
+                activeSheetId={activeSheet.id}
+                resultsRef={props.interactions.resultsRef}
+                onScroll={props.interactions.syncFromResults}
+                onTriggerAction={props.interactions.handleAnswerAction}
+              />
+            </div>
+            {props.settings.showFloatingTotal && (
+              <div className="absolute right-3 bottom-3 z-20 pointer-events-none flex justify-end max-w-[calc(100%-1.5rem)]">
+                <FloatingTotalWidget
+                  formattedTotal={props.formattedTotal}
+                  resultsColorClass={getResultsColorClass(
+                    props.settings.syntaxColors?.results ?? "blue"
+                  )}
+                  translations={props.translations}
+                  activeSheetId={activeSheet.id}
+                />
+              </div>
+            )}
           </>
         )}
       </div>

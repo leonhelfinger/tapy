@@ -370,4 +370,66 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
     "Não foi possível importar esta cópia. O ficheiro está ilegível ou tem um formato inválido.",
   backupImportSuccess: "Cópia importada",
   sheetDuplicateSuffix: "(Cópia)",
+
+  calcErrorUnknownVariable:
+    "Variável ou referência de linha desconhecida: {name}",
+  calcErrorUnexpectedEnd: "Fim inesperado da expressão",
+  calcErrorMissingClosingParenthesis: "Falta o parêntese de fecho ')'",
+  calcErrorMissingTargetCurrency: "Falta a moeda de destino para a conversão",
+  calcErrorUnexpectedToken: "Token inesperado: {token}",
+  calcErrorUnexpectedTokenAtEnd: 'Token inesperado no fim da linha: "{token}"',
+  calcErrorDivisionByZero: "Divisão por 0 não permitida",
+  calcErrorUnknownOperator: "Operador desconhecido: {operator}",
+  calcErrorInvalidPercentageOperation:
+    "Operação percentual inválida: {operator}",
+  calcErrorUnknownCurrency: "Moeda desconhecida: {currency}",
+  calcErrorCurrencyWithoutRate: "Sem taxa de câmbio para {currency}",
+  calcErrorExchangeRateUnavailable:
+    "Taxa de câmbio para {currency} indisponível",
+  calcErrorCircularLineReference:
+    "Referência circular ou para a frente à linha {line} não permitida",
+  calcErrorMissingLineReference:
+    "A linha {line} não existe ou não tem resultado",
+  calcErrorNoPreviousResult:
+    "Não foi encontrada nenhuma linha de resultado anterior",
+  calcErrorInvalidOperationNan: "Operação matemática inválida (NaN)",
+  calcErrorNumericOverflow: "Transbordo numérico (infinito)",
+
+  historyCurrentAuthor: "Autor atual",
+  historyTitle: "Atualizações e histórico",
+  historyLastEdited: "Última edição:",
+  historyStatistics: "Estatísticas:",
+  historyWords: "palavras",
+  historyChars: "caracteres",
+  historyVersionSnapshots: "Instantâneos de versão",
+  historyAuthor: "Autor",
+  historyCurrent: "Atual",
+  historyEmptyContent: "(conteúdo vazio)",
+  historyRestore: "Restaurar",
+  commandSearchPlaceholder: "Pesquisar folhas...",
+  commandSearchOpenInNewTab: "Abrir em novo separador",
+  commandSearchCopyLink: "Copiar ligação",
+  commandSearchLabel: "Pesquisa de comandos",
+  commandSearchSelectPreview: "Selecione uma folha para pré-visualizar",
+  commandSearchEmptySheet: "(Folha vazia)",
+  commandSearchNewSheet: "Nova folha",
+  commandSearchToday: "Hoje",
+  commandSearchPast30Days: "Últimos 30 dias",
+  commandSearchOlder: "Mais antigos",
+  commandSearchLinkCopied: "Ligação copiada para a área de transferência!",
+  commandSearchTogglePreview: "Alternar pré-visualização",
+  commandSearchTitle: "Pesquisa de comandos",
+  commandSearchDescription:
+    "Pesquise e abra folhas em separadores ou veja pré-visualizações",
+
+  recentSheetsTitle: "Folhas recentes",
+  recentSheetsRename: "Mudar nome",
+  recentSheetsMore: "+{count} mais...",
+  hideTotal: "Ocultar total",
+  resizeSidebarLabel: "Arraste para redimensionar a barra lateral",
+  resizeResultsLabel: "Arraste para redimensionar os resultados",
+  exchangeRatesSnapshotHeading:
+    "Taxas de câmbio (instantâneo do dia de lançamento)",
+  liveRatesNotIncluded:
+    "As taxas de câmbio em direto não fazem parte do Tapy 1.0. A calculadora usa as taxas de referência fixas mostradas abaixo.",
 };
