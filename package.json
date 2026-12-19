@@ -2,7 +2,7 @@
   "name": "tapy",
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Tapy \u2014 the keyboard-first notepad calculator",
+  "description": "Tapy — the keyboard-first notepad calculator",
   "homepage": "https://gettapy.com",
   "repository": {
     "type": "git",
@@ -65,6 +65,7 @@
     "eslint-config-next": "16.4.5",
     "prettier": "^3.5.2",
     "shadcn": "^4.23.0",
+    "sharp": "^0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite-tsconfig-paths": "^5.1.4",
