@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { EvaluatedLine } from "@/engine";
 import { TranslationDictionary } from "@/lib/i18n";
+import { ResultActionHandler } from "@/lib/result-actions";
 import { TapySettings } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 
@@ -27,10 +28,7 @@ export interface EvaluatedResultCellProps {
   readonly isCopied: boolean;
   readonly resultsColorClass: string;
   readonly translations: TranslationDictionary;
-  readonly onTriggerAction: (
-    lineIndex: number,
-    formattedResult: string
-  ) => void;
+  readonly onTriggerAction: ResultActionHandler;
 }
 
 export function areEvaluatedCellPropsEqual(
@@ -92,7 +90,7 @@ function EvaluatedResultCellComponent(
               type="button"
               tabIndex={0}
               aria-label={`${translations.syntaxErrorBadge} ${evaluatedLine.lineIndex}: ${calculation.errorMessage}`}
-              onClick={() => onTriggerAction(evaluatedLine.lineIndex, "")}
+              onClick={() => onTriggerAction(evaluatedLine.lineIndex, null)}
               className="editor-matrix-row editor-matrix-text inline-flex max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-muted-foreground cursor-pointer border-0 bg-transparent p-0"
             />
           }
@@ -110,10 +108,11 @@ function EvaluatedResultCellComponent(
       type="button"
       aria-label={`${translations.resultsAriaLabel} ${evaluatedLine.lineIndex}: ${calculation.formattedResultString}`}
       onClick={() =>
-        onTriggerAction(
-          evaluatedLine.lineIndex,
-          calculation.formattedResultString
-        )
+        onTriggerAction(evaluatedLine.lineIndex, {
+          formattedResult: calculation.formattedResultString,
+          numericalValue: calculation.computedValue,
+          currencyCode: calculation.currencyCode,
+        })
       }
       className={cn(
         "editor-matrix-row editor-matrix-text inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-md px-1.5 transition-colors hover:bg-surface-hover cursor-pointer",
@@ -158,10 +157,7 @@ export interface ResultsOutputColumnProps {
   readonly showHeader?: boolean;
   readonly hideFloatingTotal?: boolean;
   readonly onScroll: () => void;
-  readonly onTriggerAction: (
-    lineIndex: number,
-    formattedResult: string
-  ) => void;
+  readonly onTriggerAction: ResultActionHandler;
 }
 
 export function ResultsOutputColumn(
@@ -212,7 +208,7 @@ export function ResultsOutputColumn(
           >
             <EvaluatedResultCell
               evaluatedLine={line}
-              isCopied={copiedLineIndex === index}
+              isCopied={copiedLineIndex === index + 1}
               resultsColorClass={resultsColorClass}
               translations={translations}
               onTriggerAction={onTriggerAction}

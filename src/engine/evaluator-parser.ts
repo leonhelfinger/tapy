@@ -3,8 +3,12 @@ import { CalculationContext } from "./context";
 import { assertCurrencyCodeHasRate } from "./lexer-tokens";
 import { EvaluatedOperand, evaluateBinaryStep } from "./evaluator-binary";
 
-export const PRECEDENCE_CONVERSION = 5;
 export const PRECEDENCE_ADD_SUB = 10;
+/* `in`/`to` teilt die additive Ebene, wird aber als Postfix nur mit dem
+   Zielwährungs-Atom geparst. So bleibt `1200 EUR + 19% in USD` korrekt
+   (Prozent vor Konvertierung), und `100 EUR in USD + 100 USD` wendet die
+   Addition auf das konvertierte Ergebnis an. */
+export const PRECEDENCE_CONVERSION = PRECEDENCE_ADD_SUB;
 export const PRECEDENCE_MUL_DIV = 20;
 export const PRECEDENCE_PERCENT_OF = 30;
 export const PRECEDENCE_EXPONENT = 40;
@@ -128,6 +132,16 @@ export class ExpressionParser {
     };
   }
 
+  private parseConversionTarget(): EvaluatedOperand {
+    const nextToken = this.peek();
+    if (!nextToken) throw new Error("Unerwartetes Ende des Ausdrucks");
+    const target = this.parsePrimary();
+    if (!target.currencyCode) {
+      throw new Error("Zielwährung für Umrechnung fehlt");
+    }
+    return target;
+  }
+
   private parseNumberAtom(): EvaluatedOperand {
     const numberToken = this.consume();
     const next = this.peek();
@@ -185,7 +199,10 @@ export class ExpressionParser {
       if (precedence <= minPrecedence) break;
 
       const operatorToken = this.consume();
-      const rightOperand = this.parseClimbing(precedence);
+      const rightOperand =
+        operatorToken.tokenType === "KeywordIn"
+          ? this.parseConversionTarget()
+          : this.parseClimbing(precedence);
       leftOperand = evaluateBinaryStep(
         operatorToken.tokenValue,
         leftOperand,

@@ -27,6 +27,7 @@ interface HighlightedBackdropLineProps {
   readonly lineText: string;
   readonly isActive: boolean;
   readonly syntaxColors: SyntaxColorsSettings;
+  readonly numberFormatLocale: TapySettings["numberFormatLocale"];
 }
 
 function areHighlightedLinesEqual(
@@ -37,7 +38,8 @@ function areHighlightedLinesEqual(
     prev.lineNumber === next.lineNumber &&
     prev.lineText === next.lineText &&
     prev.isActive === next.isActive &&
-    prev.syntaxColors === next.syntaxColors
+    prev.syntaxColors === next.syntaxColors &&
+    prev.numberFormatLocale === next.numberFormatLocale
   );
 }
 
@@ -47,10 +49,11 @@ const HighlightedBackdropLine = React.memo(
     lineText,
     isActive,
     syntaxColors,
+    numberFormatLocale,
   }: HighlightedBackdropLineProps): React.JSX.Element {
     const segments = React.useMemo(
-      () => segmentLineForHighlighting(lineText),
-      [lineText]
+      () => segmentLineForHighlighting(lineText, numberFormatLocale),
+      [lineText, numberFormatLocale]
     );
     return (
       <div
@@ -135,6 +138,7 @@ export function NotepadEditor({
               lineText={lineText}
               isActive={index === activeLineIndex}
               syntaxColors={settings.syntaxColors}
+              numberFormatLocale={settings.numberFormatLocale}
             />
           ))}
         </div>
