@@ -116,7 +116,8 @@ test.describe("Notebook Phase 4/5 — web parity", () => {
       .getByRole("button", { name: "Export Notebook (.zip)" })
       .click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe("Browser Notebook.zip");
+    // Chromium keeps spaces; WebKit on Linux sanitizes them to underscores.
+    expect(download.suggestedFilename()).toMatch(/^Browser[ _]Notebook\.zip$/);
     const downloadPath = await download.path();
     expect(downloadPath).not.toBeNull();
     if (!downloadPath) return;
