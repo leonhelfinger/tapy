@@ -56,7 +56,7 @@ export function SettingsSwitchRow(
   props: SettingsSwitchRowProps
 ): React.JSX.Element {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-ui font-medium text-foreground">
           {props.title}
@@ -85,7 +85,7 @@ export function SettingsSelectRow<TValue extends string>(
     if (selected !== null) props.onValueChange(selected);
   };
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-ui font-medium text-foreground">
           {props.title}
@@ -101,7 +101,7 @@ export function SettingsSelectRow<TValue extends string>(
         value={props.value}
         onValueChange={handleSelectChange}
       >
-        <SelectTrigger className="w-48 shrink-0">
+        <SelectTrigger className="w-full shrink-0 sm:w-48">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
