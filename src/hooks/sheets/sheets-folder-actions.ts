@@ -1,4 +1,4 @@
-import { DEFAULT_FOLDER_ID, SheetFolder, SidebarViewMode } from "@/types/sheets";
+import { SheetFolder } from "@/types/sheets";
 import { commitWorkspaceState, getClientSnapshot } from "./sheets-store";
 
 export function moveSheetToFolderAction(
@@ -40,36 +40,4 @@ export function createFolderAction(folderName: string): void {
     ...current,
     folders: [...current.folders, newFolder],
   });
-}
-
-export function deleteFolderAction(folderId: string): void {
-  if (folderId === DEFAULT_FOLDER_ID) return;
-  const current = getClientSnapshot();
-  const nextFolders = current.folders.filter(
-    (folder) => folder.id !== folderId
-  );
-  const nextSheets = current.sheets.map((sheet) =>
-    sheet.folderId === folderId
-      ? { ...sheet, folderId: DEFAULT_FOLDER_ID }
-      : sheet
-  );
-  commitWorkspaceState({
-    ...current,
-    folders: nextFolders,
-    sheets: nextSheets,
-  });
-}
-
-export function toggleFolderCollapsedAction(folderId: string): void {
-  const current = getClientSnapshot();
-  const nextFolders = current.folders.map((folder) =>
-    folder.id === folderId
-      ? { ...folder, isCollapsed: !folder.isCollapsed }
-      : folder
-  );
-  commitWorkspaceState({ ...current, folders: nextFolders });
-}
-
-export function setViewModeAction(nextViewMode: SidebarViewMode): void {
-  commitWorkspaceState({ ...getClientSnapshot(), viewMode: nextViewMode });
 }

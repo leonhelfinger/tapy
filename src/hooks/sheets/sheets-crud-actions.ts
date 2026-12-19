@@ -1,4 +1,8 @@
-import { TrashRetentionSetting } from "@/lib/settings-store";
+import {
+  getClientSettingsSnapshot,
+  TrashRetentionSetting,
+} from "@/lib/settings-store";
+import { getTranslations } from "@/lib/i18n";
 import { createBlankSheetDocument, createSheetId } from "@/lib/sheet-utils";
 import {
   CreateSheetOptions,
@@ -108,7 +112,7 @@ export function duplicateSheetAction(sheetId: string): void {
   const duplicated: SheetDocument = {
     ...original,
     id: createSheetId(),
-    title: `${original.title} (Kopie)`,
+    title: `${original.title} ${getTranslations(getClientSettingsSnapshot().language).sheetDuplicateSuffix}`,
     updatedAt: Date.now(),
   };
   const existingTabs = tabsOf(current);
