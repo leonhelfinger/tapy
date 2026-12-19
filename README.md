@@ -50,17 +50,11 @@ and as a native macOS app.
 
 ## Architecture
 
-- **Calculation core.** `src/engine/` is a pure, React-free TypeScript pipeline: lexer → parser →
-  evaluator → currency layer. It has no DOM or framework dependencies and the Vitest suite covers
-  the engine line by line.
-- **Surfaces.** Next.js 16 (App Router), React 19, Tailwind CSS 4 and shadcn/ui for the web editor;
-  Tauri 2 for the macOS shell. `strict` TypeScript is enabled in `tsconfig.json`.
-- **Local data.** Sheets, settings and history stay local: browser storage on the web, Tauri
-  Application Support on macOS. The default 1.0 build needs no account or network.
-- **Verification and release.** Playwright covers Chromium, WebKit and a mobile viewport.
-  [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, Vitest, build and
-  the E2E matrix; [`.github/workflows/release.yml`](.github/workflows/release.yml) is the manual
-  macOS arm64 desktop-bundle build.
+`src/engine/` is a pure, React-free TypeScript pipeline — lexer → parser → evaluator → currency layer — with no DOM dependencies and Vitest coverage.
+Next.js 16, React 19, Tailwind CSS 4 and shadcn/ui render the web editor; Tauri 2 wraps the macOS build.
+Sheets and settings stay local: browser storage on the web, Application Support on macOS.
+Playwright covers Chromium, WebKit and mobile.
+CI (`.github/workflows/ci.yml`) runs lint, strict typecheck, Vitest, build and E2E; `.github/workflows/release.yml` is the manual macOS arm64 desktop-bundle build.
 
 ## Getting started
 
