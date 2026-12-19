@@ -482,4 +482,24 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Conflict copy",
   notebookConflictArchived: "Conflict archived",
   notebookConflictFailed: "Could not resolve the conflict.",
+
+  notebookFsaDescription:
+    "Keep sheets as .tapy files in a folder on this device using the File System Access API. You can also export or import a Notebook ZIP.",
+  notebookFallbackDescription:
+    "This browser has no folder access. Notebooks are stored in this browser only — not synced. Export a ZIP to back up or move them.",
+  notebookStoredInBrowser: "Stored in browser · not synced",
+  notebookReconnectTitle: "Reconnect folder",
+  notebookReconnectDescription:
+    "This browser needs permission again to use the Notebook folder. Your sheets are safe; reconnect to continue syncing.",
+  notebookReconnect: "Reconnect folder",
+  notebookOpenBrowserNotebook: "Open Browser Notebook",
+  notebookMigrateBrowser: "Migrate Workspace to Browser Storage",
+  notebookCreateBrowser: "Create Empty Browser Notebook",
+  notebookExportZip: "Export Notebook (.zip)",
+  notebookImportZip: "Import Notebook (.zip)",
+  notebookImportHint:
+    "Importing creates a browser-stored notebook and replaces any browser-stored notebook. Folder notebooks are not modified.",
+  notebookImportSuccess: "Notebook imported",
+  notebookImportFailed: "Import failed — existing data was not changed.",
+  notebookZipFailed: "Could not export the Notebook.",
 };

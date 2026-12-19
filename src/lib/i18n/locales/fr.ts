@@ -493,4 +493,26 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Copie en conflit",
   notebookConflictArchived: "Conflit archivé",
   notebookConflictFailed: "Impossible de résoudre le conflit.",
+
+  notebookFsaDescription:
+    "Conservez vos feuilles au format .tapy dans un dossier de cet appareil avec l’API File System Access. Vous pouvez aussi exporter ou importer un ZIP de carnet.",
+  notebookFallbackDescription:
+    "Ce navigateur n’a pas accès aux dossiers. Les carnets sont stockés uniquement dans ce navigateur — sans synchronisation. Exportez un ZIP pour les sauvegarder ou les déplacer.",
+  notebookStoredInBrowser: "Stocké dans le navigateur · non synchronisé",
+  notebookReconnectTitle: "Reconnecter le dossier",
+  notebookReconnectDescription:
+    "Ce navigateur a de nouveau besoin de l’autorisation d’utiliser le dossier du carnet. Vos feuilles sont en sécurité ; reconnectez le dossier pour continuer la synchronisation.",
+  notebookReconnect: "Reconnecter le dossier",
+  notebookOpenBrowserNotebook: "Ouvrir le carnet du navigateur",
+  notebookMigrateBrowser:
+    "Migrer l’espace de travail vers le stockage du navigateur",
+  notebookCreateBrowser: "Créer un carnet vide du navigateur",
+  notebookExportZip: "Exporter le carnet (.zip)",
+  notebookImportZip: "Importer un carnet (.zip)",
+  notebookImportHint:
+    "L’import crée un carnet stocké dans le navigateur et remplace tout carnet stocké dans le navigateur. Les carnets dans des dossiers ne sont pas modifiés.",
+  notebookImportSuccess: "Carnet importé",
+  notebookImportFailed:
+    "L’import a échoué — les données existantes n’ont pas été modifiées.",
+  notebookZipFailed: "Impossible d’exporter le carnet.",
 };

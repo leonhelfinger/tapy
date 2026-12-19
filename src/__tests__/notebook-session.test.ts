@@ -26,10 +26,7 @@ const h = vi.hoisted(() => {
 
 vi.mock("@/hooks/sheets/sheets-store", () => ({
   getClientSnapshot: () => h.store.state,
-  commitWorkspaceState: (
-    next: StoredWorkspaceState,
-    _options?: { replace?: boolean }
-  ) => {
+  commitWorkspaceState: (next: StoredWorkspaceState) => {
     h.store.state = next;
     [...h.store.listeners].forEach((listener) => listener());
   },
@@ -133,6 +130,7 @@ function initialWorkspace(): StoredWorkspaceState {
 function installWindow(): Map<string, string> {
   const storage = new Map<string, string>();
   (globalThis as { window?: unknown }).window = {
+    __TAURI_INTERNALS__: {},
     localStorage: {
       getItem: (key: string) => (storage.has(key) ? storage.get(key)! : null),
       setItem: (key: string, value: string) => {
@@ -455,7 +453,8 @@ describe("Notebook Phase 2 — session lifecycle and conflict flow", () => {
       ...h.store.state!,
       sheets: h.store.state!.sheets.map((sheet) => {
         if (sheet.id !== "beta") return sheet;
-        const { deletedAt: _deletedAt, ...rest } = sheet;
+        const rest = { ...sheet };
+        delete rest.deletedAt;
         return rest;
       }),
     };

@@ -463,4 +463,24 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "冲突副本",
   notebookConflictArchived: "冲突已归档",
   notebookConflictFailed: "无法解决冲突。",
+
+  notebookFsaDescription:
+    "使用 File System Access API 将计算表作为 .tapy 文件保存在此设备的文件夹中。也可以导出或导入笔记本 ZIP。",
+  notebookFallbackDescription:
+    "此浏览器无法访问文件夹。笔记本仅存储在此浏览器中——不会同步。可导出 ZIP 来备份或迁移。",
+  notebookStoredInBrowser: "存储在浏览器中 · 不同步",
+  notebookReconnectTitle: "重新连接文件夹",
+  notebookReconnectDescription:
+    "此浏览器需要再次获得使用笔记本文件夹的权限。你的计算表未受影响；重新连接即可继续同步。",
+  notebookReconnect: "重新连接文件夹",
+  notebookOpenBrowserNotebook: "打开浏览器笔记本",
+  notebookMigrateBrowser: "将工作区迁移到浏览器存储",
+  notebookCreateBrowser: "创建空的浏览器笔记本",
+  notebookExportZip: "导出笔记本 (.zip)",
+  notebookImportZip: "导入笔记本 (.zip)",
+  notebookImportHint:
+    "导入会创建一个浏览器笔记本，并替换浏览器中已存储的笔记本。文件夹笔记本不会被修改。",
+  notebookImportSuccess: "笔记本已导入",
+  notebookImportFailed: "导入失败——现有数据未更改。",
+  notebookZipFailed: "无法导出笔记本。",
 };

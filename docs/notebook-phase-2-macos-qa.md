@@ -92,9 +92,9 @@ sandboxed or Mac App Store build:
 - [ ] Launch a build with no Notebook configured. Create/edit/rename/delete
       sheets, reload: behaviour and `tapy.workspace.v3` are the same as
       `main`; no `.tapy` files are written.
-- [ ] Web app (Playwright or browser): Settings → General → Notebook shows
-      "Notebook folders are available in the macOS desktop app.", with no
-      folder buttons and no sidebar Notebook indicator.
+- [ ] Web app: see [`docs/notebook-phase-4-5-web-parity.md`](notebook-phase-4-5-web-parity.md)
+      for Chromium File System Access, Safari/Firefox IndexedDB fallback and
+      ZIP export/import checks.
 
 ### 1. Create / open local folder + migration
 

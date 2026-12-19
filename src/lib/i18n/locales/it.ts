@@ -495,4 +495,25 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   notebookConflictPreviewTitle: "Copia in conflitto",
   notebookConflictArchived: "Conflitto archiviato",
   notebookConflictFailed: "Impossibile risolvere il conflitto.",
+
+  notebookFsaDescription:
+    "Salva i fogli come file .tapy in una cartella su questo dispositivo tramite la File System Access API. Puoi anche esportare o importare uno ZIP del quaderno.",
+  notebookFallbackDescription:
+    "Questo browser non ha accesso alle cartelle. I quaderni sono salvati solo in questo browser, senza sincronizzazione. Esporta uno ZIP per eseguire un backup o spostarli.",
+  notebookStoredInBrowser: "Salvato nel browser · non sincronizzato",
+  notebookReconnectTitle: "Ricollega la cartella",
+  notebookReconnectDescription:
+    "Questo browser ha di nuovo bisogno del permesso per usare la cartella del quaderno. I fogli sono al sicuro: ricollega la cartella per continuare la sincronizzazione.",
+  notebookReconnect: "Ricollega cartella",
+  notebookOpenBrowserNotebook: "Apri quaderno del browser",
+  notebookMigrateBrowser: "Migra lo spazio di lavoro nello storage del browser",
+  notebookCreateBrowser: "Crea quaderno vuoto del browser",
+  notebookExportZip: "Esporta quaderno (.zip)",
+  notebookImportZip: "Importa quaderno (.zip)",
+  notebookImportHint:
+    "L’importazione crea un quaderno salvato nel browser e sostituisce l’eventuale quaderno del browser. I quaderni in cartella non vengono modificati.",
+  notebookImportSuccess: "Quaderno importato",
+  notebookImportFailed:
+    "Importazione non riuscita: i dati esistenti non sono stati modificati.",
+  notebookZipFailed: "Impossibile esportare il quaderno.",
 };
