@@ -422,4 +422,45 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "收起结果列",
   headerExpandResults: "展开结果列",
   headerCollapseResultsFull: "收起结果（全宽）",
+
+  notebookTitle: "笔记本",
+  notebookDescription:
+    "将计算表保存为此 Mac 文件夹（包括 iCloud 云盘）中的 .tapy 文件。",
+  notebookDesktopOnly: "笔记本文件夹仅在 macOS 桌面应用中提供。",
+  notebookChooseFolder: "选择笔记本文件夹…",
+  notebookPendingExisting: "此文件夹已包含一个笔记本。",
+  notebookPendingEmpty: "此文件夹为空。可迁移工作区或新建笔记本。",
+  notebookOpen: "打开笔记本",
+  notebookMigrate: "将工作区迁移到此",
+  notebookCreateEmpty: "创建空笔记本",
+  notebookMigrateHint:
+    "复制计算表、文件夹、标签、历史记录和回收站。本地数据会保留为备份。",
+  notebookActive: "笔记本已启用",
+  notebookSwitchLocal: "切换到本地存储",
+  notebookRelink: "重新关联文件夹…",
+  notebookRetry: "重试",
+  notebookRelinkTitle: "笔记本文件夹不可用",
+  notebookRelinkDescription:
+    "文件夹已被移动、重命名或删除。请重新关联，或切换回本地存储。",
+  notebookTemporaryTitle: "笔记本暂时不可用",
+  notebookTemporaryDescription:
+    "iCloud 云盘尚未提供此文件夹。你的计算表未受影响，请稍后重试。",
+  notebookMigrationFailed: "迁移失败——未切换任何内容。",
+  notebookMigrationFailedDescription:
+    "本地工作区未受影响。重试前请先下载备份。",
+  notebookDownloadBackup: "下载备份",
+  notebookBackupSaved: "本地备份已保存",
+  notebookRestoreBackup: "恢复本地备份",
+  notebookClearBackup: "清除本地备份",
+  notebookCheckNow: "立即检查",
+  notebookConflictTitle: "笔记本冲突",
+  notebookConflictDescription:
+    "另一个窗口或设备修改了此计算表。你的版本已单独保存。",
+  notebookConflictView: "查看",
+  notebookConflictKeepMine: "保留我的",
+  notebookConflictUseCopy: "使用副本",
+  notebookConflictArchive: "归档",
+  notebookConflictPreviewTitle: "冲突副本",
+  notebookConflictArchived: "冲突已归档",
+  notebookConflictFailed: "无法解决冲突。",
 };

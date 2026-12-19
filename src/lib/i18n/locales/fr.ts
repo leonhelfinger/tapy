@@ -450,4 +450,47 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Réduire la colonne de résultats",
   headerExpandResults: "Développer la colonne de résultats",
   headerCollapseResultsFull: "Réduire les résultats (pleine largeur)",
+
+  notebookTitle: "Carnet",
+  notebookDescription:
+    "Conservez vos feuilles au format .tapy dans un dossier de ce Mac, y compris iCloud Drive.",
+  notebookDesktopOnly:
+    "Les dossiers de carnet sont disponibles dans l’application macOS.",
+  notebookChooseFolder: "Choisir un dossier de carnet…",
+  notebookPendingExisting: "Ce dossier contient déjà un carnet.",
+  notebookPendingEmpty:
+    "Ce dossier est vide. Migrez votre espace de travail ou créez un nouveau carnet.",
+  notebookOpen: "Ouvrir le carnet",
+  notebookMigrate: "Migrer l’espace de travail ici",
+  notebookCreateEmpty: "Créer un carnet vide",
+  notebookMigrateHint:
+    "Copie les feuilles, dossiers, étiquettes, historique et corbeille. Les données locales restent sauvegardées.",
+  notebookActive: "Carnet actif",
+  notebookSwitchLocal: "Revenir au stockage local",
+  notebookRelink: "Relier le dossier…",
+  notebookRetry: "Réessayer",
+  notebookRelinkTitle: "Dossier de carnet indisponible",
+  notebookRelinkDescription:
+    "Le dossier a été déplacé, renommé ou supprimé. Reliez-le ou revenez au stockage local.",
+  notebookTemporaryTitle: "Carnet temporairement indisponible",
+  notebookTemporaryDescription:
+    "iCloud Drive n’a pas encore rendu ce dossier disponible. Vos feuilles sont intactes — réessayez dans un instant.",
+  notebookMigrationFailed: "La migration a échoué — rien n’a été basculé.",
+  notebookMigrationFailedDescription:
+    "Votre espace de travail local est intact. Téléchargez une sauvegarde avant de réessayer.",
+  notebookDownloadBackup: "Télécharger la sauvegarde",
+  notebookBackupSaved: "Sauvegarde locale enregistrée",
+  notebookRestoreBackup: "Restaurer la sauvegarde locale",
+  notebookClearBackup: "Effacer la sauvegarde locale",
+  notebookCheckNow: "Vérifier maintenant",
+  notebookConflictTitle: "Conflit de carnet",
+  notebookConflictDescription:
+    "Une autre fenêtre ou un autre appareil a modifié cette feuille. Votre version a été enregistrée séparément.",
+  notebookConflictView: "Voir",
+  notebookConflictKeepMine: "Garder la mienne",
+  notebookConflictUseCopy: "Utiliser la copie",
+  notebookConflictArchive: "Archiver",
+  notebookConflictPreviewTitle: "Copie en conflit",
+  notebookConflictArchived: "Conflit archivé",
+  notebookConflictFailed: "Impossible de résoudre le conflit.",
 };

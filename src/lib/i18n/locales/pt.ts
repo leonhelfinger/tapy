@@ -449,4 +449,47 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Recolher coluna de resultados",
   headerExpandResults: "Expandir coluna de resultados",
   headerCollapseResultsFull: "Recolher resultados (largura total)",
+
+  notebookTitle: "Caderno",
+  notebookDescription:
+    "Guarde as folhas como ficheiros .tapy numa pasta deste Mac, incluindo o iCloud Drive.",
+  notebookDesktopOnly:
+    "As pastas de caderno estão disponíveis na aplicação macOS.",
+  notebookChooseFolder: "Escolher pasta do caderno…",
+  notebookPendingExisting: "Esta pasta já contém um caderno.",
+  notebookPendingEmpty:
+    "Esta pasta está vazia. Migre a área de trabalho ou crie um caderno novo.",
+  notebookOpen: "Abrir caderno",
+  notebookMigrate: "Migrar área de trabalho para aqui",
+  notebookCreateEmpty: "Criar caderno vazio",
+  notebookMigrateHint:
+    "Copia folhas, pastas, etiquetas, histórico e lixo. Os dados locais ficam guardados.",
+  notebookActive: "Caderno ativo",
+  notebookSwitchLocal: "Mudar para armazenamento local",
+  notebookRelink: "Voltar a ligar a pasta…",
+  notebookRetry: "Tentar novamente",
+  notebookRelinkTitle: "Pasta do caderno indisponível",
+  notebookRelinkDescription:
+    "A pasta foi movida, renomeada ou eliminada. Volte a ligá-la ou mude para o armazenamento local.",
+  notebookTemporaryTitle: "Caderno temporariamente indisponível",
+  notebookTemporaryDescription:
+    "O iCloud Drive ainda não disponibilizou esta pasta. As folhas estão intactas — tente novamente daqui a pouco.",
+  notebookMigrationFailed: "A migração falhou — nada foi alterado.",
+  notebookMigrationFailedDescription:
+    "A área de trabalho local está intacta. Transfira uma cópia antes de tentar novamente.",
+  notebookDownloadBackup: "Transferir cópia",
+  notebookBackupSaved: "Cópia local guardada",
+  notebookRestoreBackup: "Restaurar cópia local",
+  notebookClearBackup: "Limpar cópia local",
+  notebookCheckNow: "Verificar agora",
+  notebookConflictTitle: "Conflito de caderno",
+  notebookConflictDescription:
+    "Outra janela ou dispositivo alterou esta folha. A sua versão foi guardada à parte.",
+  notebookConflictView: "Ver",
+  notebookConflictKeepMine: "Manter a minha",
+  notebookConflictUseCopy: "Usar cópia",
+  notebookConflictArchive: "Arquivar",
+  notebookConflictPreviewTitle: "Cópia em conflito",
+  notebookConflictArchived: "Conflito arquivado",
+  notebookConflictFailed: "Não foi possível resolver o conflito.",
 };

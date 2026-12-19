@@ -452,4 +452,47 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Contraer columna de resultados",
   headerExpandResults: "Expandir columna de resultados",
   headerCollapseResultsFull: "Contraer resultados (ancho completo)",
+
+  notebookTitle: "Cuaderno",
+  notebookDescription:
+    "Guarda tus hojas como archivos .tapy en una carpeta de este Mac, incluido iCloud Drive.",
+  notebookDesktopOnly:
+    "Las carpetas de cuaderno están disponibles en la app de escritorio de macOS.",
+  notebookChooseFolder: "Elegir carpeta de cuaderno…",
+  notebookPendingExisting: "Esta carpeta ya contiene un cuaderno.",
+  notebookPendingEmpty:
+    "Esta carpeta está vacía. Migra tu espacio de trabajo o crea un cuaderno nuevo.",
+  notebookOpen: "Abrir cuaderno",
+  notebookMigrate: "Migrar espacio de trabajo aquí",
+  notebookCreateEmpty: "Crear cuaderno vacío",
+  notebookMigrateHint:
+    "Copia hojas, carpetas, etiquetas, historial y papelera. Los datos locales se conservan como copia.",
+  notebookActive: "Cuaderno activo",
+  notebookSwitchLocal: "Cambiar al almacenamiento local",
+  notebookRelink: "Volver a vincular carpeta…",
+  notebookRetry: "Reintentar",
+  notebookRelinkTitle: "Carpeta de cuaderno no disponible",
+  notebookRelinkDescription:
+    "La carpeta se movió, cambió de nombre o se eliminó. Vuelve a vincularla o cambia al almacenamiento local.",
+  notebookTemporaryTitle: "Cuaderno temporalmente no disponible",
+  notebookTemporaryDescription:
+    "iCloud Drive aún no ha puesto esta carpeta a disposición. Tus hojas siguen intactas; inténtalo en un momento.",
+  notebookMigrationFailed: "La migración falló; no se cambió nada.",
+  notebookMigrationFailedDescription:
+    "Tu espacio de trabajo local sigue intacto. Descarga una copia antes de intentarlo de nuevo.",
+  notebookDownloadBackup: "Descargar copia",
+  notebookBackupSaved: "Copia local guardada",
+  notebookRestoreBackup: "Restaurar copia local",
+  notebookClearBackup: "Borrar copia local",
+  notebookCheckNow: "Comprobar ahora",
+  notebookConflictTitle: "Conflicto de cuaderno",
+  notebookConflictDescription:
+    "Otra ventana o dispositivo cambió esta hoja. Tu versión se guardó por separado.",
+  notebookConflictView: "Ver",
+  notebookConflictKeepMine: "Conservar la mía",
+  notebookConflictUseCopy: "Usar copia",
+  notebookConflictArchive: "Archivar",
+  notebookConflictPreviewTitle: "Copia en conflicto",
+  notebookConflictArchived: "Conflicto archivado",
+  notebookConflictFailed: "No se pudo resolver el conflicto.",
 };

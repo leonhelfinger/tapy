@@ -452,4 +452,47 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Comprimi colonna risultati",
   headerExpandResults: "Espandi colonna risultati",
   headerCollapseResultsFull: "Comprimi risultati (larghezza intera)",
+
+  notebookTitle: "Quaderno",
+  notebookDescription:
+    "Salva i fogli come file .tapy in una cartella su questo Mac, incluso iCloud Drive.",
+  notebookDesktopOnly:
+    "Le cartelle quaderno sono disponibili nell’app desktop macOS.",
+  notebookChooseFolder: "Scegli cartella quaderno…",
+  notebookPendingExisting: "Questa cartella contiene già un quaderno.",
+  notebookPendingEmpty:
+    "Questa cartella è vuota. Migra lo spazio di lavoro o crea un nuovo quaderno.",
+  notebookOpen: "Apri quaderno",
+  notebookMigrate: "Migra qui lo spazio di lavoro",
+  notebookCreateEmpty: "Crea quaderno vuoto",
+  notebookMigrateHint:
+    "Copia fogli, cartelle, tag, cronologia e cestino. I dati locali restano salvati come backup.",
+  notebookActive: "Quaderno attivo",
+  notebookSwitchLocal: "Passa allo spazio locale",
+  notebookRelink: "Ricollega cartella…",
+  notebookRetry: "Riprova",
+  notebookRelinkTitle: "Cartella quaderno non disponibile",
+  notebookRelinkDescription:
+    "La cartella è stata spostata, rinominata o eliminata. Ricollegala o torna allo spazio locale.",
+  notebookTemporaryTitle: "Quaderno temporaneamente non disponibile",
+  notebookTemporaryDescription:
+    "iCloud Drive non ha ancora reso disponibile questa cartella. I fogli sono intatti: riprova tra un momento.",
+  notebookMigrationFailed: "Migrazione non riuscita: nulla è stato cambiato.",
+  notebookMigrationFailedDescription:
+    "Lo spazio di lavoro locale è intatto. Scarica un backup prima di riprovare.",
+  notebookDownloadBackup: "Scarica backup",
+  notebookBackupSaved: "Backup locale salvato",
+  notebookRestoreBackup: "Ripristina backup locale",
+  notebookClearBackup: "Elimina backup locale",
+  notebookCheckNow: "Controlla ora",
+  notebookConflictTitle: "Conflitto del quaderno",
+  notebookConflictDescription:
+    "Un’altra finestra o dispositivo ha modificato questo foglio. La tua versione è stata salvata separatamente.",
+  notebookConflictView: "Visualizza",
+  notebookConflictKeepMine: "Tieni la mia",
+  notebookConflictUseCopy: "Usa copia",
+  notebookConflictArchive: "Archivia",
+  notebookConflictPreviewTitle: "Copia in conflitto",
+  notebookConflictArchived: "Conflitto archiviato",
+  notebookConflictFailed: "Impossibile risolvere il conflitto.",
 };

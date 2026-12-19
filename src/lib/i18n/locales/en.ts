@@ -439,4 +439,47 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   headerCollapseResults: "Collapse results column",
   headerExpandResults: "Expand results column",
   headerCollapseResultsFull: "Collapse results (full width)",
+
+  notebookTitle: "Notebook",
+  notebookDescription:
+    "Keep sheets as .tapy files in a folder on this Mac, including iCloud Drive.",
+  notebookDesktopOnly:
+    "Notebook folders are available in the macOS desktop app.",
+  notebookChooseFolder: "Choose Notebook Folder…",
+  notebookPendingExisting: "This folder already contains a Notebook.",
+  notebookPendingEmpty:
+    "This folder is empty. Migrate your workspace or create a new Notebook.",
+  notebookOpen: "Open Notebook",
+  notebookMigrate: "Migrate Workspace Here",
+  notebookCreateEmpty: "Create Empty Notebook",
+  notebookMigrateHint:
+    "Copies sheets, folders, tags, history and trash. Local data stays backed up.",
+  notebookActive: "Notebook active",
+  notebookSwitchLocal: "Switch to Local Storage",
+  notebookRelink: "Re-link Folder…",
+  notebookRetry: "Retry",
+  notebookRelinkTitle: "Notebook folder unavailable",
+  notebookRelinkDescription:
+    "The folder was moved, renamed or deleted. Re-link it, or switch back to local storage.",
+  notebookTemporaryTitle: "Notebook temporarily unavailable",
+  notebookTemporaryDescription:
+    "iCloud Drive has not made this folder available yet. Your sheets are untouched — try again in a moment.",
+  notebookMigrationFailed: "Migration failed — nothing was switched.",
+  notebookMigrationFailedDescription:
+    "Your local workspace is untouched. Download a backup before trying again.",
+  notebookDownloadBackup: "Download Backup",
+  notebookBackupSaved: "Local backup saved",
+  notebookRestoreBackup: "Restore Local Backup",
+  notebookClearBackup: "Clear Local Backup",
+  notebookCheckNow: "Check Now",
+  notebookConflictTitle: "Notebook conflict",
+  notebookConflictDescription:
+    "Another window or device changed this sheet. Your version was saved separately.",
+  notebookConflictView: "View",
+  notebookConflictKeepMine: "Keep Mine",
+  notebookConflictUseCopy: "Use Copy",
+  notebookConflictArchive: "Archive",
+  notebookConflictPreviewTitle: "Conflict copy",
+  notebookConflictArchived: "Conflict archived",
+  notebookConflictFailed: "Could not resolve the conflict.",
 };
