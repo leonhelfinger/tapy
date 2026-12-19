@@ -426,4 +426,21 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "Kurs (snapshot hari rilis)",
   liveRatesNotIncluded:
     "Kurs langsung bukan bagian dari Tapy 1.0. Kalkulator menggunakan kurs referensi tetap yang ditampilkan di bawah.",
+
+  sheetMenuLastEditedBy: "Terakhir diedit oleh",
+  sheetMenuYou: "Anda",
+  sheetMenuMoreActions: "Tindakan lainnya",
+  sheetMenuSearchActions: "Cari tindakan...",
+  sheetMenuCopyContent: "Salin konten",
+  sheetMenuLockSheet: "Kunci lembar",
+  sheetMenuVersionHistory: "Riwayat versi",
+  headerViewHistory: "Lihat riwayat",
+  headerEdited: "Diedit {time}",
+  headerContentCopied: "Konten disalin ke papan klip!",
+  headerShare: "Bagikan",
+  headerFavoriteAdd: "Tambahkan ke favorit",
+  headerFavoriteRemove: "Hapus dari favorit",
+  headerCollapseResults: "Ciutkan kolom hasil",
+  headerExpandResults: "Luaskan kolom hasil",
+  headerCollapseResultsFull: "Ciutkan hasil (lebar penuh)",
 };

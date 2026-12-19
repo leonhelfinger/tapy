@@ -405,4 +405,21 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "汇率（发布日快照）",
   liveRatesNotIncluded:
     "Tapy 1.0 不包含实时汇率。计算器使用下方显示的固定参考汇率。",
+
+  sheetMenuLastEditedBy: "上次编辑者",
+  sheetMenuYou: "你",
+  sheetMenuMoreActions: "更多操作",
+  sheetMenuSearchActions: "搜索操作…",
+  sheetMenuCopyContent: "复制内容",
+  sheetMenuLockSheet: "锁定计算表",
+  sheetMenuVersionHistory: "版本历史",
+  headerViewHistory: "查看历史",
+  headerEdited: "已编辑 {time}",
+  headerContentCopied: "内容已复制到剪贴板！",
+  headerShare: "分享",
+  headerFavoriteAdd: "添加到收藏夹",
+  headerFavoriteRemove: "从收藏夹移除",
+  headerCollapseResults: "收起结果列",
+  headerExpandResults: "展开结果列",
+  headerCollapseResultsFull: "收起结果（全宽）",
 };

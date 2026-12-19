@@ -429,4 +429,21 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "Währungskurse (Stand Release-Tag)",
   liveRatesNotIncluded:
     "Live-Kurse sind nicht Teil von Tapy 1.0. Der Rechner nutzt die unten gezeigten festen Richtwerte.",
+
+  sheetMenuLastEditedBy: "Zuletzt bearbeitet von",
+  sheetMenuYou: "Du",
+  sheetMenuMoreActions: "Weitere Aktionen",
+  sheetMenuSearchActions: "Aktionen suchen...",
+  sheetMenuCopyContent: "Inhalt kopieren",
+  sheetMenuLockSheet: "Sheet sperren",
+  sheetMenuVersionHistory: "Änderungsverlauf",
+  headerViewHistory: "Verlauf anzeigen",
+  headerEdited: "Bearbeitet {time}",
+  headerContentCopied: "Inhalt in die Zwischenablage kopiert!",
+  headerShare: "Teilen",
+  headerFavoriteAdd: "Zu Favoriten hinzufügen",
+  headerFavoriteRemove: "Favorit entfernen",
+  headerCollapseResults: "Ergebnisspalte einklappen",
+  headerExpandResults: "Ergebnisspalte ausklappen",
+  headerCollapseResultsFull: "Ergebnisspalte einklappen (Vollbild)",
 };

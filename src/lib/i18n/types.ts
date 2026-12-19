@@ -424,6 +424,22 @@ export interface TranslationDictionary {
   readonly resizeResultsLabel: string;
   readonly exchangeRatesSnapshotHeading: string;
   readonly liveRatesNotIncluded: string;
+  readonly sheetMenuLastEditedBy: string;
+  readonly sheetMenuYou: string;
+  readonly sheetMenuMoreActions: string;
+  readonly sheetMenuSearchActions: string;
+  readonly sheetMenuCopyContent: string;
+  readonly sheetMenuLockSheet: string;
+  readonly sheetMenuVersionHistory: string;
+  readonly headerViewHistory: string;
+  readonly headerEdited: string;
+  readonly headerContentCopied: string;
+  readonly headerShare: string;
+  readonly headerFavoriteAdd: string;
+  readonly headerFavoriteRemove: string;
+  readonly headerCollapseResults: string;
+  readonly headerExpandResults: string;
+  readonly headerCollapseResultsFull: string;
   // Persistenzwarnung und Zwischenablagefehler (Sprint 1).
   readonly persistenceWarningTitle: string;
   readonly persistenceWarningDescription: string;

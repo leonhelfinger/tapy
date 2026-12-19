@@ -435,4 +435,21 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
     "Tassi di cambio (istantanea del giorno di rilascio)",
   liveRatesNotIncluded:
     "I tassi di cambio in tempo reale non fanno parte di Tapy 1.0. Il calcolatore usa i tassi di riferimento fissi mostrati sotto.",
+
+  sheetMenuLastEditedBy: "Ultima modifica di",
+  sheetMenuYou: "Tu",
+  sheetMenuMoreActions: "Altre azioni",
+  sheetMenuSearchActions: "Cerca azioni...",
+  sheetMenuCopyContent: "Copia contenuto",
+  sheetMenuLockSheet: "Blocca foglio",
+  sheetMenuVersionHistory: "Cronologia versioni",
+  headerViewHistory: "Visualizza cronologia",
+  headerEdited: "Modificato {time}",
+  headerContentCopied: "Contenuto copiato negli appunti!",
+  headerShare: "Condividi",
+  headerFavoriteAdd: "Aggiungi ai preferiti",
+  headerFavoriteRemove: "Rimuovi dai preferiti",
+  headerCollapseResults: "Comprimi colonna risultati",
+  headerExpandResults: "Espandi colonna risultati",
+  headerCollapseResultsFull: "Comprimi risultati (larghezza intera)",
 };

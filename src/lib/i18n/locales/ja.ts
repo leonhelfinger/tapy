@@ -414,4 +414,21 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "為替レート（リリース日時点）",
   liveRatesNotIncluded:
     "ライブ為替レートは Tapy 1.0 には含まれていません。計算機は下に表示された固定参考レートを使用します。",
+
+  sheetMenuLastEditedBy: "最終編集者",
+  sheetMenuYou: "あなた",
+  sheetMenuMoreActions: "その他の操作",
+  sheetMenuSearchActions: "操作を検索…",
+  sheetMenuCopyContent: "内容をコピー",
+  sheetMenuLockSheet: "シートをロック",
+  sheetMenuVersionHistory: "バージョン履歴",
+  headerViewHistory: "履歴を表示",
+  headerEdited: "{time} に編集",
+  headerContentCopied: "内容をクリップボードにコピーしました！",
+  headerShare: "共有",
+  headerFavoriteAdd: "お気に入りに追加",
+  headerFavoriteRemove: "お気に入りから削除",
+  headerCollapseResults: "結果列を折りたたむ",
+  headerExpandResults: "結果列を展開する",
+  headerCollapseResultsFull: "結果を折りたたむ（全幅）",
 };

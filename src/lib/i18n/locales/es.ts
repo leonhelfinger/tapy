@@ -435,4 +435,21 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
     "Tipos de cambio (instantánea del día de lanzamiento)",
   liveRatesNotIncluded:
     "Los tipos de cambio en vivo no forman parte de Tapy 1.0. La calculadora usa los tipos de referencia fijos que se muestran abajo.",
+
+  sheetMenuLastEditedBy: "Última edición por",
+  sheetMenuYou: "Tú",
+  sheetMenuMoreActions: "Más acciones",
+  sheetMenuSearchActions: "Buscar acciones...",
+  sheetMenuCopyContent: "Copiar contenido",
+  sheetMenuLockSheet: "Bloquear hoja",
+  sheetMenuVersionHistory: "Historial de versiones",
+  headerViewHistory: "Ver historial",
+  headerEdited: "Editado {time}",
+  headerContentCopied: "¡Contenido copiado al portapapeles!",
+  headerShare: "Compartir",
+  headerFavoriteAdd: "Añadir a favoritos",
+  headerFavoriteRemove: "Quitar de favoritos",
+  headerCollapseResults: "Contraer columna de resultados",
+  headerExpandResults: "Expandir columna de resultados",
+  headerCollapseResultsFull: "Contraer resultados (ancho completo)",
 };

@@ -433,4 +433,21 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "Taux de change (instantané du jour de sortie)",
   liveRatesNotIncluded:
     "Les taux de change en direct ne font pas partie de Tapy 1.0. Le calculateur utilise les taux de référence fixes affichés ci-dessous.",
+
+  sheetMenuLastEditedBy: "Dernière modification par",
+  sheetMenuYou: "Vous",
+  sheetMenuMoreActions: "Plus d’actions",
+  sheetMenuSearchActions: "Rechercher des actions…",
+  sheetMenuCopyContent: "Copier le contenu",
+  sheetMenuLockSheet: "Verrouiller la feuille",
+  sheetMenuVersionHistory: "Historique des versions",
+  headerViewHistory: "Voir l’historique",
+  headerEdited: "Modifié {time}",
+  headerContentCopied: "Contenu copié dans le presse-papiers !",
+  headerShare: "Partager",
+  headerFavoriteAdd: "Ajouter aux favoris",
+  headerFavoriteRemove: "Retirer des favoris",
+  headerCollapseResults: "Réduire la colonne de résultats",
+  headerExpandResults: "Développer la colonne de résultats",
+  headerCollapseResultsFull: "Réduire les résultats (pleine largeur)",
 };

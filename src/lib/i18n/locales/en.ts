@@ -422,4 +422,21 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading: "Exchange rates (release-day snapshot)",
   liveRatesNotIncluded:
     "Live exchange rates are not part of Tapy 1.0. The calculator uses the fixed reference rates shown below.",
+
+  sheetMenuLastEditedBy: "Last edited by",
+  sheetMenuYou: "You",
+  sheetMenuMoreActions: "More actions",
+  sheetMenuSearchActions: "Search actions...",
+  sheetMenuCopyContent: "Copy content",
+  sheetMenuLockSheet: "Lock sheet",
+  sheetMenuVersionHistory: "Version history",
+  headerViewHistory: "View history",
+  headerEdited: "Edited {time}",
+  headerContentCopied: "Content copied to clipboard!",
+  headerShare: "Share",
+  headerFavoriteAdd: "Add to favorites",
+  headerFavoriteRemove: "Remove from favorites",
+  headerCollapseResults: "Collapse results column",
+  headerExpandResults: "Expand results column",
+  headerCollapseResultsFull: "Collapse results (full width)",
 };

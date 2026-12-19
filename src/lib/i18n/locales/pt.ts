@@ -432,4 +432,21 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
     "Taxas de câmbio (instantâneo do dia de lançamento)",
   liveRatesNotIncluded:
     "As taxas de câmbio em direto não fazem parte do Tapy 1.0. A calculadora usa as taxas de referência fixas mostradas abaixo.",
+
+  sheetMenuLastEditedBy: "Última edição por",
+  sheetMenuYou: "Você",
+  sheetMenuMoreActions: "Mais ações",
+  sheetMenuSearchActions: "Pesquisar ações...",
+  sheetMenuCopyContent: "Copiar conteúdo",
+  sheetMenuLockSheet: "Bloquear folha",
+  sheetMenuVersionHistory: "Histórico de versões",
+  headerViewHistory: "Ver histórico",
+  headerEdited: "Editado {time}",
+  headerContentCopied: "Conteúdo copiado para a área de transferência!",
+  headerShare: "Partilhar",
+  headerFavoriteAdd: "Adicionar aos favoritos",
+  headerFavoriteRemove: "Remover dos favoritos",
+  headerCollapseResults: "Recolher coluna de resultados",
+  headerExpandResults: "Expandir coluna de resultados",
+  headerCollapseResultsFull: "Recolher resultados (largura total)",
 };
