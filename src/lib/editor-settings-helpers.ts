@@ -193,7 +193,8 @@ export function evaluateSheetWithSettings(
 
 export function sortSheetsByPreference(
   sheets: ReadonlyArray<SheetDocument>,
-  sortBy: SortSheetsSetting
+  sortBy: SortSheetsSetting,
+  locale: string = "de"
 ): SheetDocument[] {
   const copy = [...sheets];
   if (sortBy === "updated") {
@@ -201,7 +202,7 @@ export function sortSheetsByPreference(
   }
   if (sortBy === "title") {
     return copy.sort((left, right) =>
-      left.title.localeCompare(right.title, "de")
+      left.title.localeCompare(right.title, locale)
     );
   }
   return copy;

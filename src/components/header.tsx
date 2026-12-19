@@ -19,7 +19,7 @@ import {
 import { useSheetSharing } from "@/lib/auth/share-store";
 import { accountsEnabled } from "@/lib/features";
 import { TranslationDictionary } from "@/lib/i18n";
-import { useSettings } from "@/lib/settings-store";
+import { useTranslations } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 import { SheetDocument, SheetFolder } from "@/types/sheets";
 
@@ -56,19 +56,14 @@ export function HeaderRightActions(
   props: HeaderRightActionsProps
 ): React.JSX.Element {
   const { sheet, folders = [] } = props;
-  const settings = useSettings();
+  const translations = useTranslations();
   const { collaborators } = useSheetSharing(sheet.id);
-  const isEnglish = settings.language === "en";
 
   const otherCollaborators = collaborators.filter((c) => !c.isOwner);
 
   const handleCopyContent = (): void => {
     void navigator.clipboard.writeText(sheet.content).then(() => {
-      showToast(
-        isEnglish
-          ? "Content copied to clipboard!"
-          : "Inhalt in die Zwischenablage kopiert!"
-      );
+      showToast(translations.headerContentCopied);
     });
   };
 
@@ -76,11 +71,7 @@ export function HeaderRightActions(
     if (!accountsEnabled) return;
     const url = `https://gettapy.com/app/?sheet=${sheet.id}`;
     void navigator.clipboard.writeText(url).then(() => {
-      showToast(
-        isEnglish
-          ? "Link copied to clipboard!"
-          : "Link in die Zwischenablage kopiert!"
-      );
+      showToast(translations.commandSearchLinkCopied);
     });
   };
 
@@ -88,7 +79,6 @@ export function HeaderRightActions(
     <div className="flex shrink-0 items-center gap-1.5">
       <EditedTimestampButton
         updatedAt={sheet.updatedAt}
-        isEnglish={isEnglish}
         onClick={props.onOpenHistory}
       />
       {accountsEnabled && otherCollaborators.length > 0 && (
@@ -104,21 +94,17 @@ export function HeaderRightActions(
           className="h-8 gap-1.5 px-2.5 text-ui font-medium"
         >
           <Share2Icon className="size-3.5" />
-          <span>{isEnglish ? "Share" : "Teilen"}</span>
+          <span>{translations.headerShare}</span>
         </Button>
       )}
-      {accountsEnabled && (
-        <CopyLinkButton sheetId={sheet.id} isEnglish={isEnglish} />
-      )}
+      {accountsEnabled && <CopyLinkButton sheetId={sheet.id} />}
       <FavoriteStarButton
         isFavorite={Boolean(sheet.isFavorite)}
-        isEnglish={isEnglish}
         onToggle={props.onToggleFavorite}
       />
       <SheetActionsMenu
         sheet={sheet}
         folders={folders}
-        isEnglish={isEnglish}
         onCopyLink={handleCopyLink}
         onCopyContent={handleCopyContent}
         onDuplicate={props.onDuplicate}
@@ -138,12 +124,8 @@ export function HeaderRightActions(
                 onClick={props.onToggleRightSidebar}
                 aria-label={
                   props.isRightOpen
-                    ? isEnglish
-                      ? "Collapse results column"
-                      : "Ergebnisspalte einklappen"
-                    : isEnglish
-                      ? "Expand results column"
-                      : "Ergebnisspalte ausklappen"
+                    ? translations.headerCollapseResults
+                    : translations.headerExpandResults
                 }
                 className={cn(
                   "size-7 transition-colors",
@@ -158,12 +140,8 @@ export function HeaderRightActions(
           />
           <TooltipContent side="bottom">
             {props.isRightOpen
-              ? isEnglish
-                ? "Collapse results (full width)"
-                : "Ergebnisspalte einklappen (Vollbild)"
-              : isEnglish
-                ? "Expand results"
-                : "Ergebnisspalte einblenden"}
+              ? translations.headerCollapseResultsFull
+              : translations.headerExpandResults}
           </TooltipContent>
         </Tooltip>
       )}

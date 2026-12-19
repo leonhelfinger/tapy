@@ -5,7 +5,7 @@ import { ResultsOutputColumn } from "@/components/editor/results-column";
 import { WorkspaceInteractionState } from "@/components/editor/workspace-interactions";
 import { EvaluatedLine } from "@/engine";
 import { TranslationDictionary } from "@/lib/i18n";
-import { TapySettings } from "@/lib/settings-store";
+import { TapySettings, useTranslations } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 
 interface WorkspaceResizeSeparatorProps {
@@ -65,7 +65,6 @@ export interface DesktopLeftSidebarIslandProps {
   readonly isOpen: boolean;
   readonly width: number;
   readonly isDragging: boolean;
-  readonly isEnglish: boolean;
   readonly sidebar?: React.ReactNode;
   readonly onResizeStart: (event: React.MouseEvent<HTMLDivElement>) => void;
   readonly onSetWidth: (nextWidth: number) => void;
@@ -74,6 +73,7 @@ export interface DesktopLeftSidebarIslandProps {
 export function DesktopLeftSidebarIsland(
   props: DesktopLeftSidebarIslandProps
 ): React.JSX.Element {
+  const translations = useTranslations();
   return (
     <>
       <aside
@@ -104,11 +104,7 @@ export function DesktopLeftSidebarIsland(
 
       {props.isOpen && (
         <WorkspaceResizeSeparator
-          ariaLabel={
-            props.isEnglish
-              ? "Drag to resize sidebar"
-              : "Ziehen zum Anpassen der Seitenleiste"
-          }
+          ariaLabel={translations.resizeSidebarLabel}
           overlaps
           line={false}
           valueNow={props.width}
@@ -129,7 +125,6 @@ export interface DesktopRightResultsIslandProps {
   readonly isOpen: boolean;
   readonly width: number;
   readonly isDragging: boolean;
-  readonly isEnglish: boolean;
   readonly activeSheetId: string;
   readonly evaluatedLines: ReadonlyArray<EvaluatedLine>;
   readonly formattedTotal: string;
@@ -143,15 +138,12 @@ export interface DesktopRightResultsIslandProps {
 export function DesktopRightResultsIsland(
   props: DesktopRightResultsIslandProps
 ): React.JSX.Element {
+  const translations = useTranslations();
   return (
     <>
       {props.isOpen && (
         <WorkspaceResizeSeparator
-          ariaLabel={
-            props.isEnglish
-              ? "Drag to resize results"
-              : "Ziehen zum Anpassen der Ergebnisspalte"
-          }
+          ariaLabel={translations.resizeResultsLabel}
           valueNow={props.width}
           valueMin={180}
           valueMax={480}

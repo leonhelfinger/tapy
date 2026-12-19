@@ -15,7 +15,6 @@ import { TapySettings, useSettings, useT } from "@/lib/settings-store";
 import { SheetDocument } from "@/types/sheets";
 import { CurrenciesSettingsPage } from "@/components/settings/currencies-assistant-pages";
 import {
-  DatesTimesSettingsPage,
   MoneySettingsPage,
   NumbersSettingsPage,
 } from "@/components/settings/formatting-pages";
@@ -96,8 +95,6 @@ function SettingsActiveTabContent(props: {
       return <VariablesSettingsPage settings={settings} />;
     case "numbers":
       return <NumbersSettingsPage settings={settings} />;
-    case "dates-times":
-      return <DatesTimesSettingsPage settings={settings} />;
     case "money":
       return <MoneySettingsPage settings={settings} />;
     case "currencies":

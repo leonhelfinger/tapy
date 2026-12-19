@@ -4,6 +4,8 @@ import * as React from "react";
 import { FileTextIcon, SlidersHorizontalIcon } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "@/lib/settings-store";
+import { accountsEnabled } from "@/lib/features";
 import { SheetDocument } from "@/types/sheets";
 
 export interface GroupedSheets {
@@ -84,10 +86,8 @@ export function SheetGroupSection(props: {
   );
 }
 
-export function SearchModalFooter(props: {
-  readonly isEnglish: boolean;
-}): React.JSX.Element {
-  const { isEnglish } = props;
+export function SearchModalFooter(): React.JSX.Element {
+  const translations = useTranslations();
   return (
     <div className="flex items-center justify-between border-t border-hairline px-3 py-2 text-meta text-muted-foreground">
       <div className="flex items-center gap-4">
@@ -95,19 +95,21 @@ export function SearchModalFooter(props: {
           <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
             ⌘ ↵
           </kbd>
-          <span>{isEnglish ? "Open in new tab" : "In neuem Tab öffnen"}</span>
+          <span>{translations.commandSearchOpenInNewTab}</span>
         </span>
-        <span className="flex items-center gap-1.5">
-          <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
-            ⌘ L
-          </kbd>
-          <span>{isEnglish ? "Copy link" : "Link kopieren"}</span>
-        </span>
+        {accountsEnabled && (
+          <span className="flex items-center gap-1.5">
+            <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
+              ⌘ L
+            </kbd>
+            <span>{translations.commandSearchCopyLink}</span>
+          </span>
+        )}
         <span className="hidden sm:flex items-center gap-1.5">
           <kbd className="shrink-0 whitespace-nowrap rounded-sm border border-chip-border bg-chip-surface px-1.5 py-0.5 text-meta font-mono tracking-tight text-muted-foreground">
             ⌘ K
           </kbd>
-          <span>{isEnglish ? "Command search" : "Befehlssuche"}</span>
+          <span>{translations.commandSearchLabel}</span>
         </span>
       </div>
       <SlidersHorizontalIcon className="size-3.5 text-muted-foreground" />
@@ -117,15 +119,13 @@ export function SearchModalFooter(props: {
 
 export function PreviewPane(props: {
   readonly sheet: SheetDocument | null;
-  readonly isEnglish: boolean;
 }): React.JSX.Element {
-  const { sheet, isEnglish } = props;
+  const { sheet } = props;
+  const translations = useTranslations();
   if (!sheet) {
     return (
       <div className="flex w-[360px] shrink-0 items-center justify-center border-l border-hairline p-6 text-ui text-muted-foreground">
-        {isEnglish
-          ? "Select a sheet to preview"
-          : "Sheet auswählen für Vorschau"}
+        {translations.commandSearchSelectPreview}
       </div>
     );
   }
@@ -139,7 +139,7 @@ export function PreviewPane(props: {
       </div>
       <ScrollArea className="flex-1 pt-3 pb-6">
         <pre className="font-mono text-meta whitespace-pre-wrap text-muted-foreground pb-4">
-          {sheet.content || (isEnglish ? "(Empty sheet)" : "(Leeres Sheet)")}
+          {sheet.content || translations.commandSearchEmptySheet}
         </pre>
       </ScrollArea>
     </div>

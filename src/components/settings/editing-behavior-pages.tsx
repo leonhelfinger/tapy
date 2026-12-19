@@ -5,7 +5,6 @@ import { Separator } from "@/components/ui/separator";
 import { TranslateFn } from "@/lib/i18n";
 import {
   AnswerClickSetting,
-  OnLaunchSetting,
   SortSheetsSetting,
   TapySettings,
   updateSettings,
@@ -17,16 +16,6 @@ import {
   SettingsSelectRow,
   SettingsSwitchRow,
 } from "@/components/settings/settings-primitives";
-
-export function buildOnLaunchOptions(
-  t: TranslateFn
-): ReadonlyArray<SelectOptionEntry<OnLaunchSetting>> {
-  return [
-    { value: "last-sheet", label: t("settings.behavior.launchLastSheet") },
-    { value: "new-sheet", label: t("settings.behavior.launchNewSheet") },
-    { value: "sheet-list", label: t("settings.behavior.launchSheetList") },
-  ];
-}
 
 export function buildSortSheetsOptions(
   t: TranslateFn
@@ -77,24 +66,6 @@ export function EditingSettingsPage({
             updateSettings({ replaceMultiplicationWithTimes: checked })
           }
         />
-        <Separator />
-        <SettingsSwitchRow
-          title={t("settings.editing.quickOperatorsTitle")}
-          description={t("settings.editing.quickOperatorsDescription")}
-          checked={settings.useQuickOperators}
-          onCheckedChange={(checked) =>
-            updateSettings({ useQuickOperators: checked })
-          }
-        />
-        <Separator />
-        <SettingsSwitchRow
-          title={t("settings.editing.closingParenTitle")}
-          description={t("settings.editing.closingParenDescription")}
-          checked={settings.insertClosingParenthesis}
-          onCheckedChange={(checked) =>
-            updateSettings({ insertClosingParenthesis: checked })
-          }
-        />
       </SettingsGroupSection>
     </div>
   );
@@ -106,7 +77,6 @@ export function BehaviorSettingsPage({
   readonly settings: TapySettings;
 }): React.JSX.Element {
   const t = useT();
-  const onLaunchOptions = React.useMemo(() => buildOnLaunchOptions(t), [t]);
   const sortSheetsOptions = React.useMemo(() => buildSortSheetsOptions(t), [t]);
   const answerClickOptions = React.useMemo(
     () => buildAnswerClickOptions(t),
@@ -118,14 +88,6 @@ export function BehaviorSettingsPage({
       <SettingsGroupSection
         heading={t("settings.behavior.workspaceSheetsHeading")}
       >
-        <SettingsSelectRow
-          title={t("settings.behavior.onLaunchTitle")}
-          description={t("settings.behavior.onLaunchDescription")}
-          value={settings.onLaunchBehavior}
-          options={onLaunchOptions}
-          onValueChange={(val) => updateSettings({ onLaunchBehavior: val })}
-        />
-        <Separator />
         <SettingsSelectRow
           title={t("settings.behavior.sortSheetsByTitle")}
           description={t("settings.behavior.sortSheetsByDescription")}

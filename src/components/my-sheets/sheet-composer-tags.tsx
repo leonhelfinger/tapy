@@ -1,8 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { PlusIcon } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { useTranslations } from "@/lib/settings-store";
 import type { SheetTag } from "@/types/sheets";
 import { SheetComposerTagMenu } from "./sheet-composer-tag-menu";
@@ -36,7 +39,6 @@ export function SheetComposerTags(
           type="button"
           className="flex h-7 items-center gap-1 rounded-md px-2 text-ui text-foreground transition-colors hover:bg-surface-hover"
         >
-          <PlusIcon className="size-4" />
           {translations.tagAdd}
         </PopoverTrigger>
         <PopoverContent

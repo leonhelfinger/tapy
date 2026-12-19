@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslations } from "@/lib/settings-store";
+import { resolveFolderDisplayName } from "@/components/sidebar/sheet-actions-dropdown";
 import type { SheetFolder } from "@/types/sheets";
 
 /* Der Sentinel im Ordner-Select: „Neuer Ordner“ ist kein Ordner, sondern der
@@ -56,14 +57,19 @@ export function SheetComposerFolderField(
 
   const folderItems = React.useMemo(() => {
     const items: Record<string, string> = {};
-    for (const folder of props.folders) items[folder.id] = folder.name;
+    for (const folder of props.folders) {
+      items[folder.id] = resolveFolderDisplayName(folder, translations);
+    }
     items[NEW_FOLDER_VALUE] = translations.newFolder;
     return items;
-  }, [props.folders, translations.newFolder]);
+  }, [props.folders, translations]);
 
-  const activeFolderName =
-    props.folders.find((folder) => folder.id === props.value)?.name ??
-    translations.emptyFolderHint;
+  const activeFolder = props.folders.find(
+    (folder) => folder.id === props.value
+  );
+  const activeFolderName = activeFolder
+    ? resolveFolderDisplayName(activeFolder, translations)
+    : translations.emptyFolderHint;
 
   if (isNewFolder) {
     return (
@@ -113,7 +119,7 @@ export function SheetComposerFolderField(
       <SelectContent className="w-[222px]">
         {props.folders.map((folder) => (
           <SelectItem key={folder.id} value={folder.id} className="h-8">
-            {folder.name}
+            {resolveFolderDisplayName(folder, translations)}
           </SelectItem>
         ))}
         <SelectItem value={NEW_FOLDER_VALUE} className="h-8">

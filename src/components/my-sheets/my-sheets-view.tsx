@@ -26,12 +26,14 @@ import {
 } from "@/components/my-sheets/selection";
 import { MySheetsFilter } from "@/hooks/use-shell-view";
 import { AppLocale, TranslationDictionary } from "@/lib/i18n";
-import { DEFAULT_FOLDER_ID, SheetDocument, SheetFolder, SheetTag } from "@/types/sheets";
+import { useVisibleSheets } from "@/components/my-sheets/use-visible-sheets";
+import {
+  DEFAULT_FOLDER_ID,
+  SheetDocument,
+  SheetFolder,
+  SheetTag,
+} from "@/types/sheets";
 import { selectSheetTags } from "@/components/my-sheets/tag-style";
-
-/* „Zuletzt“ ist Linears Liste der letzten zehn Aenderungen, nicht ein
-   eigenes Zeitfenster — dieselbe Ordnung, nur gekuerzt. */
-const RECENT_LIMIT = 10;
 
 export interface MySheetsViewProps {
   readonly sheets: ReadonlyArray<SheetDocument>;
@@ -71,18 +73,7 @@ export function MySheetsView(props: MySheetsViewProps): React.JSX.Element {
     props.onCreateTag
   );
 
-  const visibleSheets = React.useMemo(() => {
-    const sorted = [...props.sheets].sort(
-      (a, b) => Number(b.updatedAt) - Number(a.updatedAt)
-    );
-    if (filter === "favorites") {
-      return sorted.filter((sheet) => sheet.isFavorite === true);
-    }
-    if (filter === "recent") {
-      return sorted.slice(0, RECENT_LIMIT);
-    }
-    return sorted;
-  }, [props.sheets, filter]);
+  const visibleSheets = useVisibleSheets(props.sheets, filter, locale);
 
   const visibleIds = React.useMemo(
     () => visibleSheets.map((sheet) => sheet.id),
@@ -137,7 +128,10 @@ export function MySheetsView(props: MySheetsViewProps): React.JSX.Element {
       (entry) => entry.id === (sheet.folderId ?? DEFAULT_FOLDER_ID)
     );
 
-  const dateFormatter = React.useMemo(() => createDateFormatter(locale), [locale]);
+  const dateFormatter = React.useMemo(
+    () => createDateFormatter(locale),
+    [locale]
+  );
   const headerState = selectionState(selected, visibleIds);
 
   const handleToggleAll = (): void => {
@@ -234,7 +228,9 @@ export function MySheetsView(props: MySheetsViewProps): React.JSX.Element {
           selectedTagIds={tagActions.sharedTagIds}
           translations={translations}
           onMove={(folderId) =>
-            handleBulk((sheetId) => props.onMoveSheetToFolder(sheetId, folderId))
+            handleBulk((sheetId) =>
+              props.onMoveSheetToFolder(sheetId, folderId)
+            )
           }
           onToggleTag={tagActions.onToggleTag}
           onCreateTag={tagActions.onCreateTag}

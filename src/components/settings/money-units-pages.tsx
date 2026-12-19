@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -52,9 +51,6 @@ export function MoneySettingsPage({
           </TabsTrigger>
           <TabsTrigger value="symbols">
             {t("settings.money.moneyTabSymbols")}
-          </TabsTrigger>
-          <TabsTrigger value="tax">
-            {t("settings.money.moneyTabTax")}
           </TabsTrigger>
         </TabsList>
         <TabsContent value="general">
@@ -108,39 +104,6 @@ export function MoneySettingsPage({
                 ))}
               </TableBody>
             </Table>
-          </div>
-        </TabsContent>
-        <TabsContent value="tax">
-          <div className="pt-2">
-            <SettingsGroupSection
-              heading={t("settings.money.defaultVatHeading")}
-            >
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-ui font-medium text-foreground">
-                    {t("settings.money.standardTaxRateTitle")}
-                  </span>
-                  <span className="text-ui text-muted-foreground">
-                    {t("settings.money.standardTaxRateDescription")}
-                  </span>
-                </div>
-                <div className="w-24">
-                  <Input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    value={settings.salesTaxRate}
-                    onChange={(event) => {
-                      const rate = Number.parseFloat(event.target.value);
-                      if (Number.isFinite(rate) && rate >= 0)
-                        updateSettings({ salesTaxRate: rate });
-                    }}
-                    aria-label={t("settings.money.standardTaxRateTitle")}
-                  />
-                </div>
-              </div>
-            </SettingsGroupSection>
           </div>
         </TabsContent>
       </Tabs>

@@ -229,7 +229,7 @@ test.describe("Sprint 1 — mobile 390px regressions", () => {
     await expect(
       dialog.getByRole("heading", { name: "Editing" })
     ).toBeVisible();
-    await expect(dialog.getByText("Use QuickOperators")).toBeVisible();
+    await expect(dialog.getByText("Pad operators with spaces")).toBeVisible();
   });
 });
 

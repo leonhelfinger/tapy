@@ -363,4 +363,93 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Impossibile creare il backup di ripristino",
   resultCopyFailed: "Impossibile copiare negli appunti",
+
+  workspaceRecoveryTitle: "Impossibile caricare lo spazio di lavoro",
+  workspaceRecoveryDescription:
+    "Lo spazio di lavoro salvato è illeggibile o ha un formato non valido. I dati originali sono conservati. Scarica il backup grezzo prima di ripristinare.",
+  workspaceRecoveryDownloadRaw: "Scarica backup grezzo",
+  backupImportButton: "Importa backup…",
+  backupImportInvalid:
+    "Impossibile importare questo backup. Il file è illeggibile o non valido.",
+  backupImportSuccess: "Backup importato",
+  sheetDuplicateSuffix: "(Copia)",
+
+  calcErrorUnknownVariable:
+    "Variabile o riferimento di riga sconosciuto: {name}",
+  calcErrorUnexpectedEnd: "Fine inattesa dell’espressione",
+  calcErrorMissingClosingParenthesis: "Manca la parentesi di chiusura ')'",
+  calcErrorMissingTargetCurrency:
+    "Valuta di destinazione mancante per la conversione",
+  calcErrorUnexpectedToken: "Token inatteso: {token}",
+  calcErrorUnexpectedTokenAtEnd: 'Token inatteso a fine riga: "{token}"',
+  calcErrorDivisionByZero: "Divisione per 0 non consentita",
+  calcErrorUnknownOperator: "Operatore sconosciuto: {operator}",
+  calcErrorInvalidPercentageOperation:
+    "Operazione percentuale non valida: {operator}",
+  calcErrorUnknownCurrency: "Valuta sconosciuta: {currency}",
+  calcErrorCurrencyWithoutRate: "Nessun tasso di cambio per {currency}",
+  calcErrorExchangeRateUnavailable:
+    "Tasso di cambio per {currency} non disponibile",
+  calcErrorCircularLineReference:
+    "Riferimento circolare o in avanti alla riga {line} non consentito",
+  calcErrorMissingLineReference:
+    "La riga {line} non esiste o non ha un risultato",
+  calcErrorNoPreviousResult: "Nessuna riga di risultato precedente trovata",
+  calcErrorInvalidOperationNan: "Operazione matematica non valida (NaN)",
+  calcErrorNumericOverflow: "Overflow numerico (infinito)",
+
+  historyCurrentAuthor: "Autore attuale",
+  historyTitle: "Aggiornamenti e cronologia",
+  historyLastEdited: "Ultima modifica:",
+  historyStatistics: "Statistiche:",
+  historyWords: "parole",
+  historyChars: "caratteri",
+  historyVersionSnapshots: "Istantanee delle versioni",
+  historyAuthor: "Autore",
+  historyCurrent: "Attuale",
+  historyEmptyContent: "(contenuto vuoto)",
+  historyRestore: "Ripristina",
+  commandSearchPlaceholder: "Cerca fogli...",
+  commandSearchOpenInNewTab: "Apri in una nuova scheda",
+  commandSearchCopyLink: "Copia link",
+  commandSearchLabel: "Ricerca comandi",
+  commandSearchSelectPreview: "Seleziona un foglio da visualizzare",
+  commandSearchEmptySheet: "(Foglio vuoto)",
+  commandSearchNewSheet: "Nuovo foglio",
+  commandSearchToday: "Oggi",
+  commandSearchPast30Days: "Ultimi 30 giorni",
+  commandSearchOlder: "Più vecchi",
+  commandSearchLinkCopied: "Link copiato negli appunti!",
+  commandSearchTogglePreview: "Attiva/disattiva anteprima",
+  commandSearchTitle: "Ricerca comandi",
+  commandSearchDescription:
+    "Cerca e apri fogli in schede o visualizza anteprime",
+
+  recentSheetsTitle: "Fogli recenti",
+  recentSheetsRename: "Rinomina",
+  recentSheetsMore: "+{count} altri...",
+  hideTotal: "Nascondi totale",
+  resizeSidebarLabel: "Trascina per ridimensionare la barra laterale",
+  resizeResultsLabel: "Trascina per ridimensionare i risultati",
+  exchangeRatesSnapshotHeading:
+    "Tassi di cambio (istantanea del giorno di rilascio)",
+  liveRatesNotIncluded:
+    "I tassi di cambio in tempo reale non fanno parte di Tapy 1.0. Il calcolatore usa i tassi di riferimento fissi mostrati sotto.",
+
+  sheetMenuLastEditedBy: "Ultima modifica di",
+  sheetMenuYou: "Tu",
+  sheetMenuMoreActions: "Altre azioni",
+  sheetMenuSearchActions: "Cerca azioni...",
+  sheetMenuCopyContent: "Copia contenuto",
+  sheetMenuLockSheet: "Blocca foglio",
+  sheetMenuVersionHistory: "Cronologia versioni",
+  headerViewHistory: "Visualizza cronologia",
+  headerEdited: "Modificato {time}",
+  headerContentCopied: "Contenuto copiato negli appunti!",
+  headerShare: "Condividi",
+  headerFavoriteAdd: "Aggiungi ai preferiti",
+  headerFavoriteRemove: "Rimuovi dai preferiti",
+  headerCollapseResults: "Comprimi colonna risultati",
+  headerExpandResults: "Espandi colonna risultati",
+  headerCollapseResultsFull: "Comprimi risultati (larghezza intera)",
 };
