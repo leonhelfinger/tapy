@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/popover";
 import { AppLocale } from "@/lib/i18n";
 import { formatRelativeTimestamp } from "@/lib/sheet-utils";
+import { useTranslations } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 import { SheetDocument } from "@/types/sheets";
 
@@ -77,7 +78,7 @@ export function TitleRecentPopover(
     showRename = true,
   } = props;
   const [open, setOpen] = React.useState(false);
-  const isEnglish = locale === "en";
+  const translations = useTranslations();
 
   const topRecent = React.useMemo(() => {
     return recentSheets.slice(0, 5);
@@ -122,7 +123,7 @@ export function TitleRecentPopover(
       <PopoverContent align="start" className="w-72 p-2">
         <div className="flex items-center justify-between pb-1.5 px-2 border-b border-hairline">
           <span className="text-meta font-medium text-muted-foreground">
-            {isEnglish ? "Recent sheets" : "Kürzlich bearbeitet"}
+            {translations.recentSheetsTitle}
           </span>
           {showRename ? (
             <Button
@@ -134,7 +135,7 @@ export function TitleRecentPopover(
               }}
               className="h-5 px-1.5 text-ui text-muted-foreground"
             >
-              {isEnglish ? "Rename" : "Umbenennen"}
+              {translations.recentSheetsRename}
             </Button>
           ) : null}
         </div>
@@ -158,9 +159,10 @@ export function TitleRecentPopover(
             >
               <SearchIcon className="size-3.5" />
               <span>
-                {isEnglish
-                  ? `+${remainingCount} more...`
-                  : `+${remainingCount} weitere...`}
+                {translations.recentSheetsMore.replace(
+                  "{count}",
+                  String(remainingCount)
+                )}
               </span>
             </button>
           </div>

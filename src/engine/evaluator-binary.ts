@@ -1,4 +1,5 @@
 import { CalculationContext } from "./context";
+import { calculationError } from "./errors";
 import {
   ENGINE_CALCULATION_PRECISION,
   roundToDecimalPlaces,
@@ -26,12 +27,22 @@ export function computeArithmetic(
     case "*":
       return left * right;
     case "/":
-      if (right === 0) throw new Error("Division durch 0 nicht erlaubt");
+      if (right === 0)
+        throw calculationError(
+          "division-by-zero",
+          "Division durch 0 nicht erlaubt"
+        );
       return left / right;
     case "^":
       return Math.pow(left, right);
     default:
-      throw new Error(`Unbekannter Operator: ${operator}`);
+      throw calculationError(
+        "unknown-operator",
+        `Unbekannter Operator: ${operator}`,
+        {
+          operator,
+        }
+      );
   }
 }
 
@@ -61,13 +72,21 @@ export function computePercentageStep(
     case "*":
       return absolutePercentage;
     case "/":
-      if (percentValue === 0) throw new Error("Division durch 0 nicht erlaubt");
+      if (percentValue === 0)
+        throw calculationError(
+          "division-by-zero",
+          "Division durch 0 nicht erlaubt"
+        );
       return roundToDecimalPlaces(
         baseValue / (percentValue / 100),
         ENGINE_CALCULATION_PRECISION
       );
     default:
-      throw new Error(`Ungültige Prozentoperation: ${operator}`);
+      throw calculationError(
+        "invalid-percentage-operation",
+        `Ungültige Prozentoperation: ${operator}`,
+        { operator }
+      );
   }
 }
 
@@ -80,7 +99,11 @@ export function evaluateConversionStep(
   context: CalculationContext
 ): EvaluatedOperand {
   const targetCode = right.currencyCode;
-  if (!targetCode) throw new Error("Zielwährung für Umrechnung fehlt");
+  if (!targetCode)
+    throw calculationError(
+      "missing-target-currency",
+      "Zielwährung für Umrechnung fehlt"
+    );
   const sourceCode = left.currencyCode ?? "EUR";
   const converted = context.convertCurrency(
     left.numericalValue,

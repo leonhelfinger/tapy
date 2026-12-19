@@ -2,6 +2,7 @@ import { Token } from "@/types/tokens";
 import { CalculationContext } from "./context";
 import { assertCurrencyCodeHasRate } from "./lexer-tokens";
 import { EvaluatedOperand, evaluateBinaryStep } from "./evaluator-binary";
+import { calculationError } from "./errors";
 
 export const PRECEDENCE_ADD_SUB = 10;
 /* `in`/`to` teilt die additive Ebene, wird aber als Postfix nur mit dem
@@ -37,8 +38,10 @@ export function resolveTokenOperand(
     currentLineIndex
   );
   if (resolved === undefined) {
-    throw new Error(
-      `Unbekannte Variable oder Zeilenreferenz: ${token.tokenValue}`
+    throw calculationError(
+      "unknown-variable",
+      `Unbekannte Variable oder Zeilenreferenz: ${token.tokenValue}`,
+      { name: token.tokenValue }
     );
   }
   return {
@@ -74,9 +77,30 @@ export class ExpressionParser {
 
   private consume(): Token {
     const currentToken = this.tokens[this.tokenIndex];
-    if (!currentToken) throw new Error("Unerwartetes Ende des Ausdrucks");
+    if (!currentToken)
+      throw calculationError(
+        "unexpected-end",
+        "Unerwartetes Ende des Ausdrucks"
+      );
     this.tokenIndex++;
     return currentToken;
+  }
+
+  private parseExponentChain(): EvaluatedOperand {
+    const base = this.parsePrimary();
+    const nextToken = this.peek();
+    if (
+      nextToken &&
+      nextToken.tokenType === "Operator" &&
+      nextToken.tokenValue === "^"
+    ) {
+      this.consume();
+      // Rechtsassoziativ und stärker als ein führendes Minus:
+      // 2^3^2 = 2^(3^2), -2^2 = -(2^2), 2^-2 = 2^(-2).
+      const exponent = this.parseUnary();
+      return evaluateBinaryStep("^", base, exponent, this.context);
+    }
+    return base;
   }
 
   private parseUnary(): EvaluatedOperand {
@@ -84,7 +108,7 @@ export class ExpressionParser {
     if (nextToken && nextToken.tokenType === "Operator") {
       if (nextToken.tokenValue === "-") {
         this.consume();
-        const operand = this.parsePrimary();
+        const operand = this.parseUnary();
         return {
           numericalValue: -operand.numericalValue,
           isPercentage: operand.isPercentage,
@@ -93,10 +117,10 @@ export class ExpressionParser {
       }
       if (nextToken.tokenValue === "+") {
         this.consume();
-        return this.parsePrimary();
+        return this.parseUnary();
       }
     }
-    return this.parsePrimary();
+    return this.parseExponentChain();
   }
 
   private parseParentheses(): EvaluatedOperand {
@@ -104,7 +128,10 @@ export class ExpressionParser {
     const innerResult = this.parseClimbing(0);
     const nextToken = this.peek();
     if (!nextToken || nextToken.tokenType !== "ParenthesisClose") {
-      throw new Error("Schließende Klammer ')' fehlt");
+      throw calculationError(
+        "missing-closing-parenthesis",
+        "Schließende Klammer ')' fehlt"
+      );
     }
     this.consume();
     return innerResult;
@@ -134,10 +161,17 @@ export class ExpressionParser {
 
   private parseConversionTarget(): EvaluatedOperand {
     const nextToken = this.peek();
-    if (!nextToken) throw new Error("Unerwartetes Ende des Ausdrucks");
+    if (!nextToken)
+      throw calculationError(
+        "unexpected-end",
+        "Unerwartetes Ende des Ausdrucks"
+      );
     const target = this.parsePrimary();
     if (!target.currencyCode) {
-      throw new Error("Zielwährung für Umrechnung fehlt");
+      throw calculationError(
+        "missing-target-currency",
+        "Zielwährung für Umrechnung fehlt"
+      );
     }
     return target;
   }
@@ -160,7 +194,11 @@ export class ExpressionParser {
 
   private parsePrimary(): EvaluatedOperand {
     const currentToken = this.peek();
-    if (!currentToken) throw new Error("Unerwartetes Ende des Ausdrucks");
+    if (!currentToken)
+      throw calculationError(
+        "unexpected-end",
+        "Unerwartetes Ende des Ausdrucks"
+      );
     if (currentToken.tokenType === "ParenthesisOpen") {
       return this.parseParentheses();
     }
@@ -185,7 +223,11 @@ export class ExpressionParser {
         this.currentLineIndex
       );
     }
-    throw new Error(`Unerwartetes Token: ${currentToken.tokenValue}`);
+    throw calculationError(
+      "unexpected-token",
+      `Unerwartetes Token: ${currentToken.tokenValue}`,
+      { token: currentToken.tokenValue }
+    );
   }
 
   public parseClimbing(minPrecedence: number): EvaluatedOperand {
@@ -222,8 +264,10 @@ export class ExpressionParser {
     const result = this.parseClimbing(0);
     if (this.tokenIndex < this.tokens.length) {
       const unexpected = this.tokens[this.tokenIndex];
-      throw new Error(
-        `Unerwartetes Token am Zeilenende: "${unexpected.tokenValue}"`
+      throw calculationError(
+        "unexpected-token-at-end",
+        `Unerwartetes Token am Zeilenende: "${unexpected.tokenValue}"`,
+        { token: unexpected.tokenValue }
       );
     }
     return result;

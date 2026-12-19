@@ -1,4 +1,12 @@
-import { DEFAULT_FOLDERS, DEFAULT_FOLDER_ID, isSheetTagColor, SheetDocument, SheetFolder, SheetTag, SidebarViewMode } from "@/types/sheets";
+import {
+  DEFAULT_FOLDERS,
+  DEFAULT_FOLDER_ID,
+  isSheetTagColor,
+  SheetDocument,
+  SheetFolder,
+  SheetTag,
+  SidebarViewMode,
+} from "@/types/sheets";
 import {
   PersistResult,
   STORAGE_KEY_TOMBSTONES,
@@ -13,7 +21,9 @@ export function isRecordObject(
   return typeof candidate === "object" && candidate !== null;
 }
 
-export function isValidSheetDocument(candidate: unknown): candidate is SheetDocument {
+export function isValidSheetDocument(
+  candidate: unknown
+): candidate is SheetDocument {
   if (!isRecordObject(candidate)) return false;
   const hasValidTags =
     candidate.tagIds === undefined ||
@@ -35,7 +45,9 @@ export function sanitizeSheetTagIds(candidate: unknown): unknown {
     return candidate;
   }
   const tagIds = Array.isArray(candidate.tagIds)
-    ? candidate.tagIds.filter((tagId): tagId is string => typeof tagId === "string")
+    ? candidate.tagIds.filter(
+        (tagId): tagId is string => typeof tagId === "string"
+      )
     : [];
   return { ...candidate, tagIds };
 }
@@ -50,7 +62,9 @@ export function isValidSheetTag(candidate: unknown): candidate is SheetTag {
   );
 }
 
-export function isValidSheetFolder(candidate: unknown): candidate is SheetFolder {
+export function isValidSheetFolder(
+  candidate: unknown
+): candidate is SheetFolder {
   if (!isRecordObject(candidate)) return false;
   return (
     typeof candidate.id === "string" &&
@@ -68,82 +82,146 @@ export function ensureDefaultFolder(
   return [...DEFAULT_FOLDERS, ...folders];
 }
 
+export type WorkspaceLoadIssueReason = "invalid-json" | "invalid-schema";
+
+export interface WorkspaceLoadIssue {
+  readonly reason: WorkspaceLoadIssueReason;
+  readonly raw: string;
+  readonly backupKey: string | null;
+}
+
+export interface WorkspaceLoadResult {
+  readonly state: StoredWorkspaceState | null;
+  readonly issue: WorkspaceLoadIssue | null;
+}
+
+function backupRawWorkspace(rawJson: string): string | null {
+  if (
+    typeof window === "undefined" ||
+    !window.localStorage ||
+    rawJson.trim().length === 0
+  ) {
+    return null;
+  }
+  try {
+    const backupKey = `tapy.workspace.corrupted-backup-${Date.now()}`;
+    window.localStorage.setItem(backupKey, rawJson);
+    return backupKey;
+  } catch {
+    // Rohdaten bleiben zusätzlich im Speicher für den Download erhalten.
+    return null;
+  }
+}
+
+function buildWorkspaceState(
+  parsed: Record<string, unknown>
+): StoredWorkspaceState | null {
+  if (!Array.isArray(parsed.sheets)) return null;
+  const validSheets = parsed.sheets
+    .map(sanitizeSheetTagIds)
+    .filter(isValidSheetDocument);
+  /* Ein leeres Array ist ein gültiger Workspace; waren Einträge da, aber
+     keiner lesbar, bleibt es ein Datenfehler. */
+  if (validSheets.length === 0 && parsed.sheets.length > 0) return null;
+
+  const rawFolders = Array.isArray(parsed.folders)
+    ? parsed.folders.filter(isValidSheetFolder)
+    : DEFAULT_FOLDERS;
+  const folders = ensureDefaultFolder(rawFolders);
+  // 1.0 zeigt nur die Liste: der Umschalter ist entfernt, damit niemand
+  // im Gitter festsitzt. Ein gespeichertes "grid" wird beim Laden
+  // normalisiert; Zweig und Feld bleiben fuer 1.1 stehen.
+  const viewMode: SidebarViewMode = "list";
+  const activeId =
+    typeof parsed.activeSheetId === "string"
+      ? parsed.activeSheetId
+      : (validSheets[0]?.id ?? null);
+  const rawTabs = Array.isArray(parsed.openTabSheetIds)
+    ? (parsed.openTabSheetIds as string[]).filter((id) =>
+        validSheets.some((s) => s.id === id && typeof s.deletedAt !== "number")
+      )
+    : activeId === null
+      ? []
+      : [activeId];
+  const openTabSheetIds =
+    rawTabs.length > 0 ? rawTabs : activeId === null ? [] : [activeId];
+  const tags = Array.isArray(parsed.tags)
+    ? parsed.tags.filter(isValidSheetTag)
+    : [];
+  const revision =
+    typeof parsed.revision === "number" &&
+    Number.isFinite(parsed.revision) &&
+    parsed.revision > 0
+      ? Math.floor(parsed.revision)
+      : 0;
+  return {
+    sheets: validSheets,
+    folders,
+    activeSheetId: activeId,
+    viewMode,
+    openTabSheetIds,
+    tags,
+    revision,
+  };
+}
+
+/**
+ * Lädt den Workspace und meldet einen unlesbaren Stand explizit, statt ihn
+ * still wie einen leeren Workspace zu behandeln. Die Rohdaten werden vor dem
+ * Return unter einem Zeitstempel-Schlüssel gesichert.
+ */
+export function parseWorkspaceWithDiagnostics(
+  rawJson: string
+): WorkspaceLoadResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch (parseError) {
+    console.error(
+      "[Tapy Storage] Corrupt JSON detected in workspace storage!",
+      parseError
+    );
+    return {
+      state: null,
+      issue: {
+        reason: "invalid-json",
+        raw: rawJson,
+        backupKey: backupRawWorkspace(rawJson),
+      },
+    };
+  }
+
+  if (!isRecordObject(parsed) || !Array.isArray(parsed.sheets)) {
+    console.error("[Tapy Storage] Corrupt workspace schema detected!");
+    return {
+      state: null,
+      issue: {
+        reason: "invalid-schema",
+        raw: rawJson,
+        backupKey: backupRawWorkspace(rawJson),
+      },
+    };
+  }
+
+  const state = buildWorkspaceState(parsed);
+  if (state === null) {
+    console.error("[Tapy Storage] Corrupt workspace sheets detected!");
+    return {
+      state: null,
+      issue: {
+        reason: "invalid-schema",
+        raw: rawJson,
+        backupKey: backupRawWorkspace(rawJson),
+      },
+    };
+  }
+  return { state, issue: null };
+}
+
 export function parseWorkspaceWithRecovery(
   rawJson: string
 ): StoredWorkspaceState | null {
-  try {
-    const parsed: unknown = JSON.parse(rawJson);
-    if (isRecordObject(parsed) && Array.isArray(parsed.sheets)) {
-      const validSheets = parsed.sheets
-        .map(sanitizeSheetTagIds)
-        .filter(isValidSheetDocument);
-      /* Ein leeres Array ist ein gültiger Workspace; waren Einträge da, aber
-         keiner lesbar, bleibt es ein Datenfehler. */
-      if (validSheets.length > 0 || parsed.sheets.length === 0) {
-        const rawFolders = Array.isArray(parsed.folders)
-          ? parsed.folders.filter(isValidSheetFolder)
-          : DEFAULT_FOLDERS;
-        const folders = ensureDefaultFolder(rawFolders);
-        // 1.0 zeigt nur die Liste: der Umschalter ist entfernt, damit niemand
-        // im Gitter festsitzt. Ein gespeichertes "grid" wird beim Laden
-        // normalisiert; Zweig und Feld bleiben fuer 1.1 stehen.
-        const viewMode: SidebarViewMode = "list";
-        const activeId =
-          typeof parsed.activeSheetId === "string"
-            ? parsed.activeSheetId
-            : (validSheets[0]?.id ?? null);
-        const rawTabs = Array.isArray(parsed.openTabSheetIds)
-          ? (parsed.openTabSheetIds as string[]).filter((id) =>
-              validSheets.some(
-                (s) => s.id === id && typeof s.deletedAt !== "number"
-              )
-            )
-          : activeId === null
-            ? []
-            : [activeId];
-        const openTabSheetIds =
-          rawTabs.length > 0 ? rawTabs : activeId === null ? [] : [activeId];
-        const tags = Array.isArray(parsed.tags)
-          ? parsed.tags.filter(isValidSheetTag)
-          : [];
-        const revision =
-          typeof parsed.revision === "number" &&
-          Number.isFinite(parsed.revision) &&
-          parsed.revision > 0
-            ? Math.floor(parsed.revision)
-            : 0;
-        return {
-          sheets: validSheets,
-          folders,
-          activeSheetId: activeId,
-          viewMode,
-          openTabSheetIds,
-          tags,
-          revision,
-        };
-      }
-    }
-  } catch (parseError) {
-    console.error("[Tapy Storage] Corrupt JSON detected in workspace storage!", parseError);
-  }
-
-  // Notfall-Sicherung des Roh-Strings unter einem Zeitstempel-Schlüssel
-  if (
-    typeof window !== "undefined" &&
-    window.localStorage &&
-    rawJson.trim().length > 0
-  ) {
-    try {
-      window.localStorage.setItem(
-        `tapy.workspace.corrupted-backup-${Date.now()}`,
-        rawJson
-      );
-    } catch {
-      // Ignorieren falls Quota erschöpft
-    }
-  }
-
-  return null;
+  return parseWorkspaceWithDiagnostics(rawJson).state;
 }
 
 export function persistWorkspaceState(
@@ -246,6 +324,21 @@ export function recordTombstone(sheetId: string): void {
     window.localStorage.setItem(
       STORAGE_KEY_TOMBSTONES,
       JSON.stringify(serialized)
+    );
+  } catch {
+    // Storage silent fallback
+  }
+}
+
+/** Schreibt die Löschmarken eines Imports exakt zurück. */
+export function replaceTombstoneRecords(
+  records: ReadonlyArray<TombstoneRecord>
+): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(
+      STORAGE_KEY_TOMBSTONES,
+      JSON.stringify(records)
     );
   } catch {
     // Storage silent fallback

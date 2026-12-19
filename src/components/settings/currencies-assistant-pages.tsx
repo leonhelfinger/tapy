@@ -50,7 +50,6 @@ export function CurrenciesSettingsPage({
   readonly exchangeRates: ExchangeRatesState;
 }): React.JSX.Element {
   const t = useT();
-  const isEnglish = settings.language === "en";
   const intervalOptions = React.useMemo(() => buildRateIntervalOptions(t), [t]);
   const rateEntries = Object.entries(exchangeRates.ratesInUsd).slice(0, 12);
   return (
@@ -59,9 +58,7 @@ export function CurrenciesSettingsPage({
         heading={
           liveDataEnabled
             ? t("settings.dataSources.liveCurrencyFeedsHeading")
-            : isEnglish
-              ? "Exchange rates (release-day snapshot)"
-              : "Währungskurse (Stand Release-Tag)"
+            : t("exchangeRatesSnapshotHeading")
         }
       >
         {liveDataEnabled ? (
@@ -89,9 +86,7 @@ export function CurrenciesSettingsPage({
           </>
         ) : (
           <p className="text-ui text-muted-foreground">
-            {isEnglish
-              ? "Live exchange rates are not part of Tapy 1.0. The calculator uses the fixed reference rates shown below."
-              : "Live-Kurse sind nicht Teil von Tapy 1.0. Der Rechner nutzt die unten gezeigten festen Richtwerte."}
+            {t("liveRatesNotIncluded")}
           </p>
         )}
         <Separator />

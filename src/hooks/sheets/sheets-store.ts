@@ -7,8 +7,9 @@ import {
 import { pruneRetiredDemoSheets } from "./sheets-migration";
 import {
   loadTombstoneRecords,
-  parseWorkspaceWithRecovery,
+  parseWorkspaceWithDiagnostics,
   persistWorkspaceState,
+  WorkspaceLoadIssue,
 } from "./sheets-storage";
 import {
   PersistenceStatus,
@@ -19,6 +20,7 @@ import {
 
 let cachedClientSnapshot: StoredWorkspaceState | null = null;
 let currentPersistenceStatus: PersistenceStatus = "saved";
+let currentWorkspaceLoadIssue: WorkspaceLoadIssue | null = null;
 const storeListeners = new Set<() => void>();
 const persistenceListeners = new Set<() => void>();
 const WORKSPACE_SYNC_CHANNEL = "tapy-workspace-sync";
@@ -29,9 +31,16 @@ export function getClientSnapshot(): StoredWorkspaceState {
   if (cachedClientSnapshot !== null) return cachedClientSnapshot;
   if (typeof window === "undefined") return SERVER_SNAPSHOT;
   const rawStored = window.localStorage.getItem(STORAGE_KEY_WORKSPACE);
-  const parsed = rawStored
-    ? (parseWorkspaceWithRecovery(rawStored) ?? SERVER_SNAPSHOT)
-    : SERVER_SNAPSHOT;
+  let parsed: StoredWorkspaceState = SERVER_SNAPSHOT;
+  if (rawStored) {
+    const result = parseWorkspaceWithDiagnostics(rawStored);
+    if (result.issue) {
+      currentWorkspaceLoadIssue = result.issue;
+      cachedClientSnapshot = normalizeWorkspaceState(SERVER_SNAPSHOT);
+      return cachedClientSnapshot;
+    }
+    parsed = result.state ?? SERVER_SNAPSHOT;
+  }
   // Kein Persistieren hier: das ist ein getSnapshot-Pfad. Der nächste Write
   // schreibt den bereinigten Stand ohnehin zurück.
   cachedClientSnapshot = normalizeWorkspaceState(
@@ -52,6 +61,14 @@ export function isClientSnapshotReady(): boolean {
 
 export function getPersistenceStatus(): PersistenceStatus {
   return currentPersistenceStatus;
+}
+
+export function getWorkspaceLoadIssue(): WorkspaceLoadIssue | null {
+  return currentWorkspaceLoadIssue;
+}
+
+export function clearWorkspaceLoadIssue(): void {
+  currentWorkspaceLoadIssue = null;
 }
 
 function setPersistenceStatus(status: PersistenceStatus): void {
@@ -78,7 +95,7 @@ function readPersistedWorkspace(): StoredWorkspaceState | null {
   if (typeof window === "undefined" || !window.localStorage) return null;
   const rawStored = window.localStorage.getItem(STORAGE_KEY_WORKSPACE);
   if (!rawStored) return null;
-  return parseWorkspaceWithRecovery(rawStored);
+  return parseWorkspaceWithDiagnostics(rawStored).state;
 }
 
 function broadcastWorkspaceChange(): void {
@@ -98,6 +115,7 @@ export function syncWorkspaceFromStorage(): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   const remote = readPersistedWorkspace();
   if (!remote) return;
+  currentWorkspaceLoadIssue = null;
   const local = cachedClientSnapshot;
   if (local === null) {
     cachedClientSnapshot = normalizeWorkspaceState(
@@ -173,9 +191,14 @@ export function commitWorkspaceState(
   nextState: StoredWorkspaceState,
   options: { readonly replace?: boolean } = {}
 ): void {
+  // Solange ein unlesbarer Stand auf die Entscheidung des Nutzers wartet,
+  // darf kein normaler Write die Rohdaten überschreiben.
+  if (currentWorkspaceLoadIssue !== null && !options.replace) return;
   const base = cachedClientSnapshot ?? getClientSnapshot();
   let workingState = nextState;
-  const remote = readPersistedWorkspace();
+  // Explizite Resets/Importe ersetzen den Stand; ein alter (ggf. korrupter)
+  // Remote-Stand darf weder erneut gelesen noch zurückgemergt werden.
+  const remote = options.replace ? null : readPersistedWorkspace();
 
   if (
     !options.replace &&

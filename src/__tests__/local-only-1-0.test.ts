@@ -87,7 +87,9 @@ describe("Tapy 1.0 local-only build", () => {
       "utf8"
     );
     expect(shortcuts).toContain("accountsEnabled && onOpenShareModal");
-    expect(shortcuts).toContain("if (!accountsEnabled) return;");
+    expect(shortcuts).toMatch(
+      /accountsEnabled &&\s*isModifier &&\s*e\.key\.toLowerCase\(\) === "l"/
+    );
   });
 
   it("guards the command-search copy-link action behind the accounts flag", () => {
@@ -122,9 +124,7 @@ describe("Tapy 1.0 local-only build", () => {
       join(process.cwd(), "src/components/sheet-actions-menu.tsx"),
       "utf8"
     );
-    expect(menu).toMatch(
-      /accountsEnabled &&\s*matches\(isEnglish \? "Copy link" : "Link kopieren"\)/
-    );
+    expect(menu).toMatch(/accountsEnabled && matches\(labels\.copyLink\)/);
   });
 
   it("renders the settings sidebar without a profile or cloud entry", () => {

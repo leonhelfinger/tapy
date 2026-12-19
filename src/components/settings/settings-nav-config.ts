@@ -2,7 +2,6 @@ import * as React from "react";
 import { accountsEnabled } from "@/lib/features";
 import {
   BanknoteIcon,
-  ClockIcon,
   DollarSignIcon,
   EqualIcon,
   HashIcon,
@@ -22,7 +21,6 @@ export type SettingsTabId =
   | "behavior"
   | "variables"
   | "numbers"
-  | "dates-times"
   | "money"
   | "currencies"
   | "about";
@@ -82,12 +80,6 @@ export const SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
         id: "numbers",
         labelPath: "settings.nav.numbers",
         icon: HashIcon,
-        iconBgClass: "bg-icon-pink",
-      },
-      {
-        id: "dates-times",
-        labelPath: "settings.nav.datesTimes",
-        icon: ClockIcon,
         iconBgClass: "bg-icon-pink",
       },
       {

@@ -1,3 +1,4 @@
+import { calculationError } from "./errors";
 import {
   CurrencyRatesMap,
   DEFAULT_FALLBACK_RATES_IN_USD,
@@ -17,6 +18,7 @@ export interface ContextVariableValue {
   readonly numericalValue: number;
   readonly isPercentage: boolean;
   readonly currencyCode?: string;
+  readonly isAccumulator?: boolean;
 }
 
 export interface AccumulatorSumResult {
@@ -61,7 +63,9 @@ const LEADING_IDENTIFIER_PATTERN = /^\s*(\p{L}[\p{L}\p{N}_]*)/u;
  */
 export function isSumAccumulatorLine(lineText: string): boolean {
   const matchResult = LEADING_IDENTIFIER_PATTERN.exec(lineText);
-  return matchResult !== null && isSumAccumulatorReference(matchResult[1] ?? "");
+  return (
+    matchResult !== null && isSumAccumulatorReference(matchResult[1] ?? "")
+  );
 }
 
 /**
@@ -107,7 +111,11 @@ export class CalculationContext {
     const toRate = this.getExchangeRateInUsd(toCode);
     if (!fromRate || !toRate) {
       const missing = !fromRate ? fromCode : toCode;
-      throw new Error(`Wechselkurs für ${missing} nicht verfügbar`);
+      throw calculationError(
+        "exchange-rate-unavailable",
+        `Wechselkurs für ${missing} nicht verfügbar`,
+        { currency: missing }
+      );
     }
     return (amount * fromRate) / toRate;
   }
@@ -140,12 +148,14 @@ export class CalculationContext {
     lineIndex: number,
     numericalValue: number,
     isPercentage: boolean = false,
-    currencyCode?: string
+    currencyCode?: string,
+    isAccumulator: boolean = false
   ): void {
     this.lineResults.set(lineIndex, {
       numericalValue,
       isPercentage,
       currencyCode,
+      isAccumulator,
     });
   }
 
@@ -175,7 +185,9 @@ export class CalculationContext {
 
     for (let lineIndex = 1; lineIndex < currentLineIndex; lineIndex++) {
       const lineValue = this.lineResults.get(lineIndex);
-      if (!lineValue || lineValue.isPercentage) continue;
+      if (!lineValue || lineValue.isPercentage || lineValue.isAccumulator) {
+        continue;
+      }
 
       if (!leadCurrency && lineValue.currencyCode) {
         leadCurrency = lineValue.currencyCode;
@@ -211,18 +223,25 @@ export class CalculationContext {
       const stored = this.getLineResultValue(lineIndex);
       if (stored !== undefined) return stored;
       if (lineIndex >= currentLineIndex) {
-        throw new Error(
-          `Zirkuläre oder Vorwärtsreferenz auf Zeile ${lineIndex} nicht erlaubt`
+        throw calculationError(
+          "circular-line-reference",
+          `Zirkuläre oder Vorwärtsreferenz auf Zeile ${lineIndex} nicht erlaubt`,
+          { line: lineIndex }
         );
       }
-      throw new Error(
-        `Zeile ${lineIndex} existiert nicht oder liefert kein Ergebnis`
+      throw calculationError(
+        "missing-line-reference",
+        `Zeile ${lineIndex} existiert nicht oder liefert kein Ergebnis`,
+        { line: lineIndex }
       );
     }
     if (isRelativeLineReference(referenceName)) {
       const stored = this.getPreviousLineResultValue(currentLineIndex);
       if (!stored) {
-        throw new Error("Keine vorherige Ergebniszeile gefunden");
+        throw calculationError(
+          "no-previous-result",
+          "Keine vorherige Ergebniszeile gefunden"
+        );
       }
       return stored;
     }

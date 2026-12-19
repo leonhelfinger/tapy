@@ -1,4 +1,8 @@
-import { TrashRetentionSetting } from "@/lib/settings-store";
+import {
+  getClientSettingsSnapshot,
+  TrashRetentionSetting,
+} from "@/lib/settings-store";
+import { getTranslations } from "@/lib/i18n";
 import { createBlankSheetDocument, createSheetId } from "@/lib/sheet-utils";
 import {
   CreateSheetOptions,
@@ -7,6 +11,7 @@ import {
 } from "@/types/sheets";
 import { recordTombstone } from "./sheets-storage";
 import {
+  clearWorkspaceLoadIssue,
   commitWorkspaceState,
   getClientSnapshot,
   normalizeWorkspaceState,
@@ -107,7 +112,7 @@ export function duplicateSheetAction(sheetId: string): void {
   const duplicated: SheetDocument = {
     ...original,
     id: createSheetId(),
-    title: `${original.title} (Kopie)`,
+    title: `${original.title} ${getTranslations(getClientSettingsSnapshot().language).sheetDuplicateSuffix}`,
     updatedAt: Date.now(),
   };
   const existingTabs = tabsOf(current);
@@ -217,6 +222,8 @@ export function permanentlyDeleteSheetAction(sheetId: string): void {
 
 export function resetToDefaultSheetsAction(): void {
   // Ein expliziter Reset ersetzt den Workspace; er darf nicht mit einem
-  // gleichzeitig offenen Tab zurückgemergt werden.
+  // gleichzeitig offenen Tab zurückgemergt werden. Ein Recovery-Reset
+  // beendet außerdem den blockierten Ladezustand.
+  clearWorkspaceLoadIssue();
   commitWorkspaceState(createResetWorkspaceState(), { replace: true });
 }

@@ -2,10 +2,13 @@ import * as React from "react";
 import { UseSheetsResult } from "@/hooks/use-sheets";
 import { TapySettings } from "@/lib/settings-store";
 import { accountsEnabled } from "@/lib/features";
+import { getTranslations } from "@/lib/i18n";
+import { getWorkspaceLoadIssue } from "@/hooks/sheets/sheets-store";
 
 export interface PageShortcutActions {
   readonly sheetsState: UseSheetsResult;
   readonly isAnyModalOpen: boolean;
+  readonly isCommandSearchOpen?: boolean;
   readonly settings: TapySettings;
   readonly onToggleCommandSearch: () => void;
   /* ⌘N oeffnet das Anlege-Formular (seit §6j), es legt nicht mehr direkt an. */
@@ -28,6 +31,7 @@ export function usePageShortcuts(actions: PageShortcutActions): void {
       const {
         sheetsState,
         isAnyModalOpen,
+        isCommandSearchOpen = false,
         settings,
         onToggleCommandSearch,
         onOpenSettings,
@@ -37,6 +41,8 @@ export function usePageShortcuts(actions: PageShortcutActions): void {
         showToast,
       } = actionsRef.current;
 
+      if (getWorkspaceLoadIssue() !== null) return;
+
       const isModifier = e.metaKey || e.ctrlKey;
       const target = e.target as HTMLElement | null;
       const isInput =
@@ -45,18 +51,21 @@ export function usePageShortcuts(actions: PageShortcutActions): void {
         target?.isContentEditable;
 
       if (isModifier && e.key.toLowerCase() === "k") {
+        // Die Suche darf sich per ⌘K wieder schließen; jedes andere Modal
+        // blockiert auch dieses Kürzel.
+        if (isAnyModalOpen && !isCommandSearchOpen) return;
         e.preventDefault();
         onToggleCommandSearch();
         return;
       }
+
+      if (isAnyModalOpen) return;
 
       if (isModifier && e.key === ",") {
         e.preventDefault();
         onOpenSettings();
         return;
       }
-
-      if (isAnyModalOpen) return;
 
       if (isModifier && e.key.toLowerCase() === "n") {
         /* Seit §6j legt ⌘N nichts mehr direkt an: es oeffnet dasselbe
@@ -108,17 +117,17 @@ export function usePageShortcuts(actions: PageShortcutActions): void {
         return;
       }
 
-      if (isModifier && e.key.toLowerCase() === "l" && !isInput) {
+      if (
+        accountsEnabled &&
+        isModifier &&
+        e.key.toLowerCase() === "l" &&
+        !isInput
+      ) {
         e.preventDefault();
-        if (!accountsEnabled) return;
         if (sheetsState.activeSheet === null) return;
         const url = `https://gettapy.com/app/?sheet=${sheetsState.activeSheet.id}`;
         void navigator.clipboard.writeText(url).then(() => {
-          showToast(
-            settings.language === "en"
-              ? "Link copied to clipboard!"
-              : "Link in die Zwischenablage kopiert!"
-          );
+          showToast(getTranslations(settings.language).commandSearchLinkCopied);
         });
       } else if (isModifier && e.key.toLowerCase() === "d" && !isInput) {
         e.preventDefault();

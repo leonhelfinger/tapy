@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { EvaluatedLine } from "@/engine";
 import { TranslationDictionary } from "@/lib/i18n";
+import { localizeCalculationError } from "@/lib/calculation-error-i18n";
 import { ResultActionHandler } from "@/lib/result-actions";
 import { TapySettings } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
@@ -55,7 +56,10 @@ export function areEvaluatedCellPropsEqual(
     );
   }
   if (pRes.status === "Error" && nRes.status === "Error") {
-    return pRes.errorMessage === nRes.errorMessage;
+    return (
+      pRes.errorMessage === nRes.errorMessage &&
+      pRes.errorCode === nRes.errorCode
+    );
   }
   return true;
 }
@@ -82,6 +86,7 @@ function EvaluatedResultCellComponent(
   }
 
   if (calculation.status === "Error") {
+    const errorMessage = localizeCalculationError(calculation, translations);
     return (
       <Tooltip>
         <TooltipTrigger
@@ -89,7 +94,7 @@ function EvaluatedResultCellComponent(
             <button
               type="button"
               tabIndex={0}
-              aria-label={`${translations.syntaxErrorBadge} ${evaluatedLine.lineIndex}: ${calculation.errorMessage}`}
+              aria-label={`${translations.syntaxErrorBadge} ${evaluatedLine.lineIndex}: ${errorMessage}`}
               onClick={() => onTriggerAction(evaluatedLine.lineIndex, null)}
               className="editor-matrix-row editor-matrix-text inline-flex max-w-full min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap text-muted-foreground cursor-pointer border-0 bg-transparent p-0"
             />
@@ -98,7 +103,7 @@ function EvaluatedResultCellComponent(
           <AlertCircleIcon className="size-3.5 shrink-0 text-destructive" />
           <span className="truncate">{translations.syntaxErrorBadge}</span>
         </TooltipTrigger>
-        <TooltipContent side="left">{calculation.errorMessage}</TooltipContent>
+        <TooltipContent side="left">{errorMessage}</TooltipContent>
       </Tooltip>
     );
   }
@@ -228,7 +233,6 @@ export function ResultsOutputColumn(
               resultsColorClass={resultsColorClass}
               translations={translations}
               activeSheetId={activeSheetId}
-              isEnglish={settings.language === "en"}
             />
           </div>
         </>

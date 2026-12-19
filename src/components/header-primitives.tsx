@@ -19,6 +19,7 @@ import { SheetCollaborator } from "@/lib/auth/share-store";
 import { formatRelativeTimestamp } from "@/lib/sheet-utils";
 import { cn } from "@/lib/utils";
 import { accountsEnabled } from "@/lib/features";
+import { useSettings, useTranslations } from "@/lib/settings-store";
 
 export function CollaboratorsAvatarGroup(props: {
   readonly collaborators: ReadonlyArray<SheetCollaborator>;
@@ -47,21 +48,22 @@ export function CollaboratorsAvatarGroup(props: {
 
 export function EditedTimestampButton(props: {
   readonly updatedAt: number;
-  readonly isEnglish: boolean;
   readonly onClick: () => void;
 }): React.JSX.Element {
-  const { updatedAt, isEnglish, onClick } = props;
+  const { updatedAt, onClick } = props;
+  const translations = useTranslations();
+  const settings = useSettings();
+  const timeText = formatRelativeTimestamp(updatedAt, settings.language);
   return (
     <button
       type="button"
       onClick={onClick}
       className="hidden md:flex items-center gap-1.5 rounded-md px-2 py-1 text-meta text-muted-foreground hover:bg-surface-hover transition-colors cursor-pointer select-none"
-      title={isEnglish ? "View history" : "Verlauf anzeigen"}
+      title={translations.headerViewHistory}
     >
       <ClockIcon className="size-3.5" />
       <span suppressHydrationWarning>
-        {isEnglish ? "Edited " : "Bearbeitet "}
-        {formatRelativeTimestamp(updatedAt, isEnglish ? "en" : "de")}
+        {translations.headerEdited.replace("{time}", timeText)}
       </span>
     </button>
   );
@@ -69,19 +71,15 @@ export function EditedTimestampButton(props: {
 
 export function CopyLinkButton(props: {
   readonly sheetId: string;
-  readonly isEnglish: boolean;
 }): React.JSX.Element | null {
+  const translations = useTranslations();
   if (!accountsEnabled) return null;
-  const { sheetId, isEnglish } = props;
+  const { sheetId } = props;
 
   const handleCopyLink = (): void => {
     const url = `https://gettapy.com/app/?sheet=${sheetId}`;
     void navigator.clipboard.writeText(url).then(() => {
-      showToast(
-        isEnglish
-          ? "Link copied to clipboard!"
-          : "Link in die Zwischenablage kopiert!"
-      );
+      showToast(translations.commandSearchLinkCopied);
     });
   };
 
@@ -93,7 +91,7 @@ export function CopyLinkButton(props: {
             variant="ghost"
             size="icon-sm"
             onClick={handleCopyLink}
-            aria-label={isEnglish ? "Copy link" : "Link kopieren"}
+            aria-label={translations.commandSearchCopyLink}
             className="size-7 rounded-md text-muted-foreground hover:bg-surface-hover transition-colors"
           >
             <LinkIcon className="size-4" />
@@ -101,7 +99,7 @@ export function CopyLinkButton(props: {
         }
       />
       <TooltipContent side="bottom">
-        {isEnglish ? "Copy link" : "Link kopieren"}
+        {translations.commandSearchCopyLink}
       </TooltipContent>
     </Tooltip>
   );
@@ -109,10 +107,13 @@ export function CopyLinkButton(props: {
 
 export function FavoriteStarButton(props: {
   readonly isFavorite: boolean;
-  readonly isEnglish: boolean;
   readonly onToggle: () => void;
 }): React.JSX.Element {
-  const { isFavorite, isEnglish, onToggle } = props;
+  const { isFavorite, onToggle } = props;
+  const translations = useTranslations();
+  const favoriteLabel = isFavorite
+    ? translations.headerFavoriteRemove
+    : translations.headerFavoriteAdd;
   return (
     <Tooltip>
       <TooltipTrigger
@@ -121,15 +122,7 @@ export function FavoriteStarButton(props: {
             variant="ghost"
             size="icon-sm"
             onClick={onToggle}
-            aria-label={
-              isFavorite
-                ? isEnglish
-                  ? "Remove from favorites"
-                  : "Favorit entfernen"
-                : isEnglish
-                  ? "Add to favorites"
-                  : "Zu Favoriten hinzufügen"
-            }
+            aria-label={favoriteLabel}
             className="size-7 rounded-md text-muted-foreground hover:bg-surface-hover transition-colors"
           >
             <StarIcon
@@ -143,15 +136,7 @@ export function FavoriteStarButton(props: {
           </Button>
         }
       />
-      <TooltipContent side="bottom">
-        {isFavorite
-          ? isEnglish
-            ? "Remove from favorites"
-            : "Aus Favoriten entfernen"
-          : isEnglish
-            ? "Add to favorites"
-            : "Zu Favoriten hinzufügen"}
-      </TooltipContent>
+      <TooltipContent side="bottom">{favoriteLabel}</TooltipContent>
     </Tooltip>
   );
 }

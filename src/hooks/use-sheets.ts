@@ -32,14 +32,12 @@ import {
 } from "@/hooks/sheets/sheets-tag-actions";
 import {
   createFolderAction,
-  deleteFolderAction,
   moveSheetToFolderAction,
-  setViewModeAction,
-  toggleFolderCollapsedAction,
 } from "./sheets/sheets-folder-actions";
 import {
   commitWorkspaceState,
   getPersistenceStatus,
+  getWorkspaceLoadIssue,
   isClientSnapshotReady,
   getClientSnapshot,
   getServerSnapshot,
@@ -54,6 +52,7 @@ import {
   purgeExpiredTrashedSheets,
   UseSheetsResult,
 } from "./sheets/sheets-types";
+import type { WorkspaceLoadIssue } from "./sheets/sheets-storage";
 
 export * from "./sheets/sheets-types";
 export { purgeExpiredTrashedSheets };
@@ -90,6 +89,14 @@ export function usePersistenceStatus(): PersistenceStatus {
     subscribeToPersistenceStatus,
     getPersistenceStatus,
     () => "saved"
+  );
+}
+
+export function useWorkspaceLoadIssue(): WorkspaceLoadIssue | null {
+  return useSyncExternalStore(
+    subscribeToStore,
+    getWorkspaceLoadIssue,
+    () => null
   );
 }
 
@@ -210,6 +217,15 @@ export function useSheets(): UseSheetsResult {
         updatedAt: Date.now(),
       }));
 
+      if (!settings.autoBackups) {
+        pendingHistoryRef.current = null;
+        if (historyTimeoutRef.current !== null) {
+          clearTimeout(historyTimeoutRef.current);
+          historyTimeoutRef.current = null;
+        }
+        return;
+      }
+
       pendingHistoryRef.current = {
         sheetId,
         title: sheetTitle,
@@ -222,7 +238,7 @@ export function useSheets(): UseSheetsResult {
         flushPendingHistory();
       }, 400);
     },
-    [activeSheet, flushPendingHistory]
+    [activeSheet, flushPendingHistory, settings.autoBackups]
   );
 
   /* Wiederherstellen einer Version: der ersetzte Stand wird als eigener
@@ -303,11 +319,8 @@ export function useSheets(): UseSheetsResult {
     permanentlyDeleteSheet: permanentlyDeleteSheetAction,
     moveSheetToFolder: moveSheetToFolderAction,
     createFolder: createFolderAction,
-    deleteFolder: deleteFolderAction,
-    toggleFolderCollapsed: toggleFolderCollapsedAction,
     updateActiveSheetContent,
     restoreActiveSheetVersion,
-    setViewMode: setViewModeAction,
     resetToDefaultSheets: resetToDefaultSheetsAction,
     toggleFavoriteSheet: toggleFavoriteSheetAction,
     toggleLockSheet: toggleLockSheetAction,

@@ -68,8 +68,6 @@ export interface UseSheetsResult {
   readonly permanentlyDeleteSheet: (sheetId: string) => void;
   readonly moveSheetToFolder: (sheetId: string, targetFolderId: string) => void;
   readonly createFolder: (folderName: string) => void;
-  readonly deleteFolder: (folderId: string) => void;
-  readonly toggleFolderCollapsed: (folderId: string) => void;
   readonly updateActiveSheetContent: (nextContent: string) => void;
   /* Setzt Titel und Inhalt einer Verlaufsversion und sichert den ersetzten
      Stand vorher als neuen Eintrag. */
@@ -77,7 +75,6 @@ export interface UseSheetsResult {
     readonly title: string;
     readonly content: string;
   }) => void;
-  readonly setViewMode: (nextViewMode: SidebarViewMode) => void;
   readonly resetToDefaultSheets: () => void;
   readonly toggleFavoriteSheet: (sheetId: string) => void;
   readonly toggleLockSheet: (sheetId: string) => void;
