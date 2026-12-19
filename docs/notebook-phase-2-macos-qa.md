@@ -27,6 +27,25 @@ current local-storage workspace exactly as before when no Notebook is active.
   folder such as
   `~/Library/Mobile Documents/com~apple~CloudDocs/Tapy Notebook`.
 
+### What writes through while a Notebook is active
+
+- Sheet content/title, folder assignment, tags, pinned/favorite, trash/restore,
+  new sheets and permanent deletes (tombstones) are written through to the
+  notebook tree. The workspace is the debounced editor cache; the folder is
+  canonical while active.
+- New/restored history entries append to `.tapy/history/<id>.jsonl`
+  (chronological, capped at 15), and trashed notes move between the root and
+  `.tapy/trash/` so a restore after migration reloads as active.
+- Folder and tag definitions are written back to `.tapy/notebook.json` when
+  they change in the workspace.
+- External changes are picked up on window focus and a light 12 s poll. A
+  clean workspace adopts the loaded snapshot; a pending local edit keeps its
+  baseline so its next save produces a conflict copy instead of overwriting
+  the external file. The monitor polls with a separate repository so merely
+  looking at an external change never clears the conflict baseline.
+- The first successful poll uses the just-loaded snapshot as its baseline, so
+  a change made before the first poll is detected too.
+
 ### Entitlements / App Sandbox note
 
 The current build has **no App Sandbox entitlement** (there is no
@@ -96,6 +115,10 @@ sandboxed or Mac App Store build:
 - [ ] A second launch auto-reopens the folder without asking again.
 - [ ] Start with a folder that already has `.tapy/notebook.json`: **Open
       Notebook** loads it; no migration is offered.
+- [ ] While active, create a folder and a tag, move a sheet into the folder,
+      trash a sheet and restore it: verify `.tapy/notebook.json`,
+      `.tapy/trash/` and the root `.tapy` files reflect it; relaunch and
+      verify the folder/tag definitions and restored sheet are still there.
 
 ### 2. iCloud Drive folder
 

@@ -5,6 +5,7 @@ import {
   type NotebookAdapter,
 } from "@/lib/notebook/notebook-adapter";
 import { parseTapyFile, serializeTapyFile } from "@/lib/notebook/tapy-format";
+import { parseNotebookManifest } from "@/lib/notebook/notebook-manifest";
 
 const h = vi.hoisted(() => {
   const listeners = new Set<() => void>();
@@ -169,7 +170,24 @@ function editLocalSheet(
   h.store.state = {
     ...h.store.state,
     sheets: h.store.state.sheets.map((sheet) =>
-      sheet.id === sheetId ? { ...sheet, content, updatedAt } : sheet
+      sheet.id === sheetId
+        ? {
+            ...sheet,
+            content,
+            updatedAt,
+            history: [
+              {
+                id: `change-${updatedAt}`,
+                timestamp: updatedAt,
+                title: sheet.title,
+                content,
+                characterCount: content.length,
+                wordCount: content.split(/\s+/).filter(Boolean).length,
+              },
+              ...(sheet.history ?? []),
+            ],
+          }
+        : sheet
     ),
   };
   notifyStore();
@@ -272,6 +290,43 @@ describe("Notebook Phase 2 — session lifecycle and conflict flow", () => {
       expect(saved.note.updatedAt).toBe(2000);
     }
     expect(session?.getNotebookSessionSnapshot().error).toBeNull();
+    const historyRaw = memory.snapshot()[".tapy/history/alpha.jsonl"];
+    expect(historyRaw).toContain("change-2000");
+    const historyLines = historyRaw
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(historyLines.map((entry) => entry.id)).toEqual([
+      "h1",
+      "change-2000",
+    ]);
+
+    // Folder and tag definitions created in the workspace are written to the manifest.
+    h.store.state = {
+      ...h.store.state!,
+      folders: [
+        ...h.store.state!.folders,
+        { id: "folder-work", name: "Work", createdAt: 5 },
+      ],
+      tags: [
+        ...(h.store.state!.tags ?? []),
+        { id: "tag-new", name: "New tag", color: "green" },
+      ],
+    };
+    notifyStore();
+    await sleep(500);
+    const manifest = parseNotebookManifest(
+      memory.snapshot()[".tapy/notebook.json"]
+    );
+    expect(manifest.ok).toBe(true);
+    if (manifest.ok) {
+      expect(
+        manifest.manifest.folders.some((f) => f.id === "folder-work")
+      ).toBe(true);
+      expect(manifest.manifest.tags?.some((t) => t.id === "tag-new")).toBe(
+        true
+      );
+    }
   });
 
   it("turns a live edit into a conflict copy when the file changed externally, then Keep Mine resolves it", async () => {
@@ -367,6 +422,64 @@ describe("Notebook Phase 2 — session lifecycle and conflict flow", () => {
     );
     const main = parseTapyFile(memory.snapshot()[alphaPath]);
     expect(main.ok && main.note.body).toBe("external while editing");
+  });
+
+  it("moves a trashed note into .tapy/trash and restores it to the root", async () => {
+    await migrateToActiveNotebook();
+    h.store.state = {
+      ...h.store.state!,
+      sheets: h.store.state!.sheets.map((sheet) =>
+        sheet.id === "beta" ? { ...sheet, deletedAt: 5000 } : sheet
+      ),
+    };
+    notifyStore();
+    await sleep(500);
+    let snapshot = memory.snapshot();
+    const trashPath = Object.keys(snapshot).find((path) => {
+      if (!path.startsWith(".tapy/trash/") || !path.endsWith(".tapy"))
+        return false;
+      const parsed = parseTapyFile(snapshot[path]);
+      return parsed.ok && parsed.note.id === "beta";
+    });
+    expect(trashPath).toBeDefined();
+    expect(
+      Object.keys(snapshot).some((path) => {
+        if (!path.endsWith(".tapy") || path.startsWith(".tapy/")) return false;
+        const parsed = parseTapyFile(snapshot[path]);
+        return parsed.ok && parsed.note.id === "beta";
+      })
+    ).toBe(false);
+    expect(trashPath && parseTapyFile(snapshot[trashPath]).ok).toBe(true);
+
+    h.store.state = {
+      ...h.store.state!,
+      sheets: h.store.state!.sheets.map((sheet) => {
+        if (sheet.id !== "beta") return sheet;
+        const { deletedAt: _deletedAt, ...rest } = sheet;
+        return rest;
+      }),
+    };
+    notifyStore();
+    await sleep(500);
+    snapshot = memory.snapshot();
+    const restoredPath = Object.keys(snapshot).find((path) => {
+      if (!path.endsWith(".tapy") || path.startsWith(".tapy/")) return false;
+      const parsed = parseTapyFile(snapshot[path]);
+      return parsed.ok && parsed.note.id === "beta";
+    });
+    expect(restoredPath).toBeDefined();
+    if (restoredPath) {
+      const restored = parseTapyFile(snapshot[restoredPath]);
+      expect(restored.ok && restored.note.trashed).toBe(false);
+    }
+    expect(
+      Object.keys(snapshot).some((path) => {
+        if (!path.startsWith(".tapy/trash/") || !path.endsWith(".tapy"))
+          return false;
+        const parsed = parseTapyFile(snapshot[path]);
+        return parsed.ok && parsed.note.id === "beta";
+      })
+    ).toBe(false);
   });
 
   it("restores the local backup and keeps it until explicitly cleared", async () => {

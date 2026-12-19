@@ -16,11 +16,18 @@ import {
   type NotebookAdapter,
   type NotebookRepositoryError,
 } from "@/lib/notebook/notebook-adapter";
-import type {
-  ConflictCopyInfo,
-  NotebookHistoryEntry,
+import {
+  parseNotebookManifest,
+  writeNotebookManifest,
+  type ConflictCopyInfo,
+  type NotebookHistoryEntry,
+  type NotebookManifest,
 } from "@/lib/notebook/notebook-manifest";
-import { parseTapyFile, type TapyNote } from "@/lib/notebook/tapy-format";
+import {
+  chooseTapyFileName,
+  parseTapyFile,
+  type TapyNote,
+} from "@/lib/notebook/tapy-format";
 import {
   NotebookFolderMonitor,
   type NotebookFolderMonitorResult,
@@ -113,6 +120,8 @@ let syncInFlight: Promise<void> | null = null;
 let syncAgain = false;
 let applyingNotebook = false;
 let knownNotes = new Map<string, TapyNote>();
+let knownHistoryIds = new Map<string, Set<string>>();
+let knownManifest: NotebookManifest | null = null;
 let conflictedIds = new Set<string>();
 let monitorGeneration = 0;
 let pendingMonitorHandling: Promise<void> | null = null;
@@ -286,6 +295,8 @@ function stopActiveSession(): void {
   activeAdapter = null;
   activeRepository = null;
   knownNotes = new Map();
+  knownHistoryIds = new Map();
+  knownManifest = null;
   conflictedIds = new Set();
 }
 
@@ -304,6 +315,34 @@ async function readHistories(
     }
   }
   return output;
+}
+
+function recordKnownHistories(
+  histories: Record<string, ReadonlyArray<NotebookHistoryEntry>>
+): void {
+  knownHistoryIds = new Map(
+    Object.entries(histories).map(([id, entries]) => [
+      id,
+      new Set(entries.map((entry) => entry.id)),
+    ])
+  );
+}
+
+async function syncSheetHistory(
+  repository: NotebookRepository,
+  sheet: ReturnType<typeof getClientSnapshot>["sheets"][number]
+): Promise<void> {
+  const history = sheet.history ?? [];
+  if (history.length === 0) return;
+  const known = knownHistoryIds.get(sheet.id) ?? new Set<string>();
+  // Workspace history is newest-first; the sidecar is chronological.
+  const chronological = [...history].reverse();
+  for (const entry of chronological) {
+    if (known.has(entry.id)) continue;
+    await repository.appendHistory(sheet.id, entry);
+    known.add(entry.id);
+  }
+  knownHistoryIds.set(sheet.id, known);
 }
 
 function handleActivationFailure(
@@ -373,8 +412,10 @@ async function activateNotebook(
     );
 
     stopActiveSession();
+    recordKnownHistories(histories);
     activeAdapter = adapter;
     activeRepository = repository;
+    knownManifest = loaded.notebook.manifest;
     knownNotes = new Map(
       [...loaded.notebook.notes, ...loaded.notebook.trashedNotes].map(
         (note) => [note.id, note]
@@ -508,6 +549,8 @@ async function adoptLoadedNotebook(): Promise<void> {
     histories,
     getClientSnapshot()
   );
+  recordKnownHistories(histories);
+  knownManifest = notebook.manifest;
   knownNotes = new Map(
     [...notebook.notes, ...notebook.trashedNotes].map((note) => [note.id, note])
   );
@@ -614,9 +657,106 @@ async function refreshConflicts(): Promise<void> {
   }
 }
 
+async function findNoteFileInDir(
+  directory: string,
+  sheetId: string
+): Promise<string | null> {
+  if (!activeAdapter) return null;
+  let entries: Awaited<ReturnType<NotebookAdapter["listDir"]>>;
+  try {
+    entries = await activeAdapter.listDir(directory);
+  } catch (error) {
+    if (isRetryableError(error)) throw error;
+    return null;
+  }
+  for (const entry of entries) {
+    if (entry.kind !== "file" || !entry.name.endsWith(".tapy")) continue;
+    try {
+      const parsed = parseTapyFile(await activeAdapter.readFile(entry.path));
+      if (parsed.ok && parsed.note.id === sheetId) return entry.path;
+    } catch (error) {
+      if (isRetryableError(error)) throw error;
+    }
+  }
+  return null;
+}
+
+/**
+ * The repository saves a note at its baseline path. When a sheet enters or
+ * leaves the trash, move the just-saved file between the root and
+ * `.tapy/trash/` and refresh the active baseline so the next reload agrees.
+ */
+async function normalizeTrashLocation(
+  sheet: { id: string; title: string },
+  trashed: boolean
+): Promise<void> {
+  const adapter = activeAdapter;
+  const repository = activeRepository;
+  if (!adapter || !repository) return;
+  const targetDir = trashed ? ".tapy/trash" : "";
+  const expectedSourceDir = trashed ? "" : ".tapy/trash";
+  const fallbackSourceDir = trashed ? ".tapy/trash" : "";
+  let source = await findNoteFileInDir(expectedSourceDir, sheet.id);
+  if (!source) {
+    const alreadyAtTarget = await findNoteFileInDir(targetDir, sheet.id);
+    if (alreadyAtTarget) return;
+    source = await findNoteFileInDir(fallbackSourceDir, sheet.id);
+    if (!source) return;
+  }
+  const raw = await adapter.readFile(source);
+  const targetEntries = await adapter.listDir(targetDir);
+  const targetName = chooseTapyFileName(
+    sheet.title,
+    targetEntries.map((entry) => entry.name)
+  );
+  const targetPath =
+    targetDir === "" ? targetName : `${targetDir}/${targetName}`;
+  await adapter.writeFileAtomic(targetPath, raw);
+  await adapter.deleteFile(source);
+  const refreshed = await repository.loadNotebook();
+  if (refreshed.ok) {
+    knownNotes = new Map(
+      [...refreshed.notebook.notes, ...refreshed.notebook.trashedNotes].map(
+        (note) => [note.id, note]
+      )
+    );
+    knownManifest = refreshed.notebook.manifest;
+  }
+}
+
+function manifestCollectionsEqual(
+  manifest: NotebookManifest,
+  folders: ReturnType<typeof getClientSnapshot>["folders"],
+  tags: ReadonlyArray<unknown> | undefined
+): boolean {
+  return (
+    JSON.stringify(manifest.folders) === JSON.stringify(folders) &&
+    JSON.stringify(manifest.tags ?? []) === JSON.stringify(tags ?? [])
+  );
+}
+
+async function syncManifestIfNeeded(): Promise<void> {
+  if (!activeAdapter || !knownManifest) return;
+  const workspace = getClientSnapshot();
+  if (
+    manifestCollectionsEqual(knownManifest, workspace.folders, workspace.tags)
+  ) {
+    return;
+  }
+  const next: NotebookManifest = {
+    ...knownManifest,
+    folders: workspace.folders.map((folder) => ({ ...folder })),
+    tags: (workspace.tags ?? []).map((tag) => ({ ...tag })),
+    updatedAt: Date.now(),
+  };
+  await writeNotebookManifest(activeAdapter, next);
+  knownManifest = next;
+}
+
 async function performNotebookSync(): Promise<void> {
   const repository = activeRepository;
   if (!repository) return;
+  await syncManifestIfNeeded();
   const workspace = getClientSnapshot();
   const sheetsById = new Map(
     workspace.sheets.map((sheet) => [sheet.id, sheet])
@@ -644,23 +784,31 @@ async function performNotebookSync(): Promise<void> {
     const desired = noteFromSheet(sheet, base);
     if (!base) {
       const saved = await repository.saveSheet(desired);
-      if (saved.status === "saved") knownNotes.set(sheet.id, saved.note);
-      else if (saved.status === "conflict") {
+      if (saved.status === "saved") {
+        knownNotes.set(sheet.id, saved.note);
+        await syncSheetHistory(repository, sheet);
+      } else if (saved.status === "conflict") {
         conflictedIds.add(sheet.id);
         conflictChanged = true;
       } else handleSyncError(saved.error);
       continue;
     }
-    if (notesEquivalent(base, desired)) continue;
+    if (notesEquivalent(base, desired)) {
+      await syncSheetHistory(repository, sheet);
+      continue;
+    }
 
+    let sheetSaved = false;
     if (base.title !== desired.title) {
       const renamed = await repository.renameSheet(
         sheet.id,
         desired.title,
         desired.updatedAt
       );
-      if (renamed.status === "saved") knownNotes.set(sheet.id, renamed.note);
-      else if (renamed.status === "conflict") {
+      if (renamed.status === "saved") {
+        knownNotes.set(sheet.id, renamed.note);
+        sheetSaved = true;
+      } else if (renamed.status === "conflict") {
         conflictedIds.add(sheet.id);
         conflictChanged = true;
         continue;
@@ -670,13 +818,26 @@ async function performNotebookSync(): Promise<void> {
       }
     }
     const current = knownNotes.get(sheet.id);
-    if (!current || notesEquivalent(current, desired)) continue;
-    const saved = await repository.saveSheet(desired);
-    if (saved.status === "saved") knownNotes.set(sheet.id, saved.note);
-    else if (saved.status === "conflict") {
-      conflictedIds.add(sheet.id);
-      conflictChanged = true;
-    } else handleSyncError(saved.error);
+    if (current && !notesEquivalent(current, desired)) {
+      const saved = await repository.saveSheet(desired);
+      if (saved.status === "saved") {
+        knownNotes.set(sheet.id, saved.note);
+        sheetSaved = true;
+      } else if (saved.status === "conflict") {
+        conflictedIds.add(sheet.id);
+        conflictChanged = true;
+        continue;
+      } else handleSyncError(saved.error);
+    }
+    if (sheetSaved) {
+      if (base.trashed !== desired.trashed) {
+        await normalizeTrashLocation(
+          { id: sheet.id, title: desired.title },
+          desired.trashed
+        );
+      }
+      await syncSheetHistory(repository, sheet);
+    }
   }
   if (conflictChanged) await refreshConflicts();
 }
@@ -1003,6 +1164,7 @@ export async function keepMineForConflict(
       );
     }
     knownNotes.set(sheetId, saved.note);
+    await syncSheetHistory(repository, sheet);
     await archiveConflictFile(conflictPath);
     conflictedIds.delete(sheetId);
     await refreshConflicts();
