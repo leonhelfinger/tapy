@@ -69,7 +69,7 @@ export function HeaderRightActions(
 
   const handleCopyLink = (): void => {
     if (!accountsEnabled) return;
-    const url = `https://gettapy.com/app/?sheet=${sheet.id}`;
+    const url = `https://app.gettapy.com/app/?sheet=${sheet.id}`;
     void navigator.clipboard.writeText(url).then(() => {
       showToast(translations.commandSearchLinkCopied);
     });

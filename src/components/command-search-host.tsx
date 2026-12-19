@@ -39,7 +39,7 @@ export function CommandSearchHost(props: {
       }}
       onCopyLink={(sheetId) => {
         if (!accountsEnabled) return;
-        const url = `https://gettapy.com/app/?sheet=${sheetId}`;
+        const url = `https://app.gettapy.com/app/?sheet=${sheetId}`;
         void navigator.clipboard.writeText(url).then(() => {
           showToast(translations.commandSearchLinkCopied);
         });

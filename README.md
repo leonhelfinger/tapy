@@ -6,7 +6,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-3b4757?style=flat-square&labelColor=1c2430)](LICENSE)
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-3b4757?style=flat-square&labelColor=1c2430)](RELEASE_NOTES_1.0.0.md)
 
-[Website](https://gettapy.com) · [Open the web app](https://gettapy.com/app) · [Docs](https://gettapy.com/docs) · [Download for macOS](https://github.com/leonhelfinger/tapy/releases/latest)
+[Website](https://gettapy.com) · [Open the web app](https://app.gettapy.com/app) · [Docs](https://gettapy.com/docs) · [Download for macOS](https://github.com/leonhelfinger/tapy/releases/latest)
 
 ![Tapy showing the Monthly Budget sheet — a real 2880×1800 capture of the macOS app](public/media/hero-en.webp)
 

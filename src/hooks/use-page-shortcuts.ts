@@ -125,7 +125,7 @@ export function usePageShortcuts(actions: PageShortcutActions): void {
       ) {
         e.preventDefault();
         if (sheetsState.activeSheet === null) return;
-        const url = `https://gettapy.com/app/?sheet=${sheetsState.activeSheet.id}`;
+        const url = `https://app.gettapy.com/app/?sheet=${sheetsState.activeSheet.id}`;
         void navigator.clipboard.writeText(url).then(() => {
           showToast(getTranslations(settings.language).commandSearchLinkCopied);
         });
