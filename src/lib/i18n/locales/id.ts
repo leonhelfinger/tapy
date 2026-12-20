@@ -426,7 +426,7 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "Seret untuk mengubah ukuran hasil",
   exchangeRatesSnapshotHeading: "Kurs (snapshot hari rilis)",
   liveRatesNotIncluded:
-    "Kurs langsung bukan bagian dari Tapy 1.0. Kalkulator menggunakan kurs referensi tetap yang ditampilkan di bawah.",
+    "Kurs langsung bukan bagian dari Tapy 1.1. Kalkulator menggunakan kurs referensi tetap yang ditampilkan di bawah.",
 
   sheetMenuLastEditedBy: "Terakhir diedit oleh",
   sheetMenuYou: "Anda",

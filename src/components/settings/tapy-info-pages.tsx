@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useT } from "@/lib/settings-store";
+import { RELEASE } from "@/lib/release";
 import { SettingsGroupSection } from "./settings-primitives";
 
 export function AboutSettingsPage({
@@ -25,7 +26,7 @@ export function AboutSettingsPage({
             <span className="text-title font-medium tracking-[-0.015em] text-foreground">
               {t("settings.nav.groupTapy")}
             </span>
-            <Badge variant="secondary">v1.0.0</Badge>
+            <Badge variant="secondary">v{RELEASE.version}</Badge>
           </div>
           <span className="text-ui text-muted-foreground">
             {t("settings.about.aboutTagline")}

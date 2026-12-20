@@ -405,7 +405,7 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "拖动调整结果列宽度",
   exchangeRatesSnapshotHeading: "汇率（发布日快照）",
   liveRatesNotIncluded:
-    "Tapy 1.0 不包含实时汇率。计算器使用下方显示的固定参考汇率。",
+    "Tapy 1.1 不包含实时汇率。计算器使用下方显示的固定参考汇率。",
 
   sheetMenuLastEditedBy: "上次编辑者",
   sheetMenuYou: "你",

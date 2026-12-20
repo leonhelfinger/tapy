@@ -4,7 +4,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/leonhelfinger/tapy/ci.yml?branch=main&style=flat-square&label=CI&labelColor=1c2430)](https://github.com/leonhelfinger/tapy/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-3b4757?style=flat-square&labelColor=1c2430)](LICENSE)
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-3b4757?style=flat-square&labelColor=1c2430)](RELEASE_NOTES_1.0.0.md)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-3b4757?style=flat-square&labelColor=1c2430)](RELEASE_NOTES_1.1.0.md)
 
 [Website](https://gettapy.com) · [Open the web app](https://app.gettapy.com/app) · [Docs](https://gettapy.com/docs) · [Download for macOS](https://github.com/leonhelfinger/tapy/releases/latest)
 
@@ -43,16 +43,20 @@ and as a native macOS app.
   rates bundled with the release.
 - **Organized locally** — sheets, folders, tabs, version history and trash live on the device:
   browser storage on the web and Application Support in the macOS app.
+- **Notebook folders** — keep sheets as `.tapy` files in a folder you choose, including iCloud
+  Drive on macOS. Chromium can connect a local folder; other browsers use a browser Notebook
+  with ZIP export/import.
 - **Nine languages** — English, German, Spanish, French, Italian, Portuguese, Chinese, Japanese
   and Indonesian.
-- **No account required** — no telemetry, no tracking and no cloud dependency in 1.0. Account,
+- **No account required** — no telemetry, no tracking and no cloud dependency in 1.1. Account,
   sharing and sync code is feature-flagged off for this release.
 
 ## Architecture
 
 `src/engine/` is a pure, React-free TypeScript pipeline — lexer → parser → evaluator → currency layer — with no DOM dependencies and Vitest coverage.
 Next.js 16, React 19, Tailwind CSS 4 and shadcn/ui render the web editor; Tauri 2 wraps the macOS build.
-Sheets and settings stay local: browser storage on the web, Application Support on macOS.
+By default, sheets and settings stay local: browser storage on the web and Application Support on
+macOS. An optional Notebook stores `.tapy` files in a folder you choose.
 Playwright covers Chromium, WebKit and mobile.
 CI (`.github/workflows/ci.yml`) runs lint, strict typecheck, Vitest, build and E2E; `.github/workflows/release.yml` is the manual macOS arm64 desktop-bundle build.
 
@@ -125,7 +129,8 @@ green: `src/engine/` is the highest-integrity part of the codebase.
 ## Security and privacy
 
 Tapy is local-first. Sheets and settings stay on the device unless you explicitly use an enabled
-online feature; the default 1.0 build has accounts, sync, sharing and live data gated off. Database
+online feature or place a Notebook folder in a synced location such as iCloud Drive; the default
+1.1 build has accounts, sync, sharing and live data gated off. Database
 access is protected with row-level security; the policies live in `supabase/migrations/`.
 
 If you find a vulnerability, please report it privately through GitHub's security advisory flow —

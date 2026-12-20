@@ -435,7 +435,7 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading:
     "Tassi di cambio (istantanea del giorno di rilascio)",
   liveRatesNotIncluded:
-    "I tassi di cambio in tempo reale non fanno parte di Tapy 1.0. Il calcolatore usa i tassi di riferimento fissi mostrati sotto.",
+    "I tassi di cambio in tempo reale non fanno parte di Tapy 1.1. Il calcolatore usa i tassi di riferimento fissi mostrati sotto.",
 
   sheetMenuLastEditedBy: "Ultima modifica di",
   sheetMenuYou: "Tu",

@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Tapy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.gettapy.app",
   "build": {
     "frontendDist": "../out",

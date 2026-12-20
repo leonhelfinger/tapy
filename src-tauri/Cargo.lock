@@ -3874,7 +3874,7 @@ dependencies = [
 
 [[package]]
 name = "tapy"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "log",
  "rfd 0.15.4",
