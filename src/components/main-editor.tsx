@@ -12,6 +12,7 @@ import { ShellFooterBar } from "@/components/shell/shell-footer-bar";
 import { MobileWorkspace } from "@/components/editor/mobile-workspace";
 import { useWorkspaceInteractions } from "@/components/editor/workspace-interactions";
 import { useFileDrop } from "@/hooks/use-file-drop";
+import { showToast } from "@/components/ui/toast";
 import { useSidebar } from "@/components/ui/sidebar";
 import { evaluateSheetWithSettings } from "@/lib/editor-settings-helpers";
 import { useSettings, useTranslations } from "@/lib/settings-store";
@@ -116,6 +117,8 @@ function MainEditorComponent(props: MainEditorProps): React.JSX.Element {
       fallbackSheetFolderId: activeFolderId ?? undefined,
       onCreateSheet,
       onContentChange,
+      onUnsupportedFiles: () =>
+        showToast(translations.fileDropUnsupported),
     });
 
   const shellWorkspace = createShellWorkspaceView({

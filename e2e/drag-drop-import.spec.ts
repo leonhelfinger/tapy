@@ -88,4 +88,87 @@ test.describe("Drag-and-Drop File Import (E2E)", () => {
     const activeTab = page.locator('[role="tab"][aria-selected="true"]');
     await expect(activeTab).toContainText("project_expenses");
   });
+
+  test("rejects a binary file with a toast and leaves the workspace unchanged", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(Boolean(isMobile), "Drag and drop file import is primarily a desktop feature");
+
+    const before = await page.evaluate(() =>
+      localStorage.getItem("tapy.workspace.v3")
+    );
+    await page.evaluate(() => {
+      const file = new File(["not really an image"], "photo.png", {
+        type: "image/png",
+      });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const editorArea = document.querySelector(
+        'textarea[data-matrix-layer="textarea"]'
+      );
+      editorArea?.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt })
+      );
+    });
+    await expect(
+      page.getByText(/Only \.tapy or text files can be dropped\.|Nur \.tapy- oder Textdateien/)
+    ).toBeVisible({ timeout: 3000 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => localStorage.getItem("tapy.workspace.v3"))).toBe(
+      before
+    );
+  });
+
+  test("uses the active folder and imports multiple accepted files", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(Boolean(isMobile), "Drag and drop file import is primarily a desktop feature");
+
+    // openEditor() re-seeds the default workspace on every navigation, so add
+    // the extra folder in a second init script that runs after its seed.
+    await page.addInitScript(() => {
+      const workspace = JSON.parse(
+        localStorage.getItem("tapy.workspace.v3") || "{}"
+      );
+      workspace.folders = [
+        ...(workspace.folders || []),
+        { id: "folder-work", name: "Work", isCollapsed: false, createdAt: 1 },
+      ];
+      workspace.sheets = workspace.sheets.map((sheet: { id: string }) =>
+        sheet.id === "e2e-sheet-1" ? { ...sheet, folderId: "folder-work" } : sheet
+      );
+      localStorage.setItem("tapy.workspace.v3", JSON.stringify(workspace));
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector('textarea[data-matrix-layer="textarea"]');
+
+    await page.evaluate(() => {
+      const dt = new DataTransfer();
+      dt.items.add(new File(["first"], "first_drop.txt", { type: "text/plain" }));
+      dt.items.add(new File(["second"], "second_drop.txt", { type: "text/plain" }));
+      const editorArea = document.querySelector(
+        'textarea[data-matrix-layer="textarea"]'
+      );
+      editorArea?.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: dt })
+      );
+    });
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const workspace = JSON.parse(
+            localStorage.getItem("tapy.workspace.v3") || "{}"
+          ) as {
+            sheets: ReadonlyArray<{ title: string; folderId: string }>;
+          };
+          return workspace.sheets
+            .filter((sheet) => sheet.title.includes("drop"))
+            .map((sheet) => `${sheet.title}:${sheet.folderId}`)
+            .sort();
+        })
+      )
+      .toEqual(["first_drop:folder-work", "second_drop:folder-work"]);
+  });
 });

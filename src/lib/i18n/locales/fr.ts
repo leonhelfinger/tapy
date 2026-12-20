@@ -364,6 +364,7 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Impossible de créer la sauvegarde de récupération",
   resultCopyFailed: "Impossible de copier dans le presse-papiers",
+  fileDropUnsupported: "Seuls les fichiers .tapy ou texte peuvent être déposés.",
 
   workspaceRecoveryTitle: "L’espace de travail n’a pas pu être chargé",
   workspaceRecoveryDescription:

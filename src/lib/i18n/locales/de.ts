@@ -361,6 +361,7 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Wiederherstellungssicherung konnte nicht erstellt werden",
   resultCopyFailed: "Kopieren in die Zwischenablage fehlgeschlagen",
+  fileDropUnsupported: "Nur .tapy- oder Textdateien können abgelegt werden.",
 
   workspaceRecoveryTitle: "Arbeitsbereich konnte nicht geladen werden",
   workspaceRecoveryDescription:

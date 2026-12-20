@@ -355,6 +355,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Recovery backup downloaded",
   persistenceWarningDownloadFailed: "Couldn’t create the recovery backup",
   resultCopyFailed: "Couldn’t copy to clipboard",
+  fileDropUnsupported: "Only .tapy or text files can be dropped.",
 
   workspaceRecoveryTitle: "Workspace couldn’t be loaded",
   workspaceRecoveryDescription:

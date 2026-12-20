@@ -120,9 +120,14 @@ describe("Audit 4 / Schritt 4: Production Release, Observability & Security Audi
     expect(headers).toContain("https://fonts.googleapis.com");
     expect(headers).toContain("https://fonts.gstatic.com");
 
+    // Cloudflare Web Analytics is injected on the custom domain; its CSP
+    // allow-list entries belong in the audited header.
+    expect(headers).toContain("https://static.cloudflareinsights.com");
+    expect(headers).toContain("https://cloudflareinsights.com");
+
     // Least-Privilege Connect-Src
     expect(headers).toContain(
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://gettapy.com;"
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://gettapy.com https://cloudflareinsights.com;"
     );
     expect(headers).not.toContain("api.frankfurter.app");
     expect(headers).not.toContain("api.binance.com");

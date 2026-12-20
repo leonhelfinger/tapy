@@ -27,7 +27,9 @@ import {
 } from "@/components/ui/tooltip";
 import { signOutUser } from "@/lib/auth/auth-oauth";
 import { useAuth } from "@/lib/auth/auth-store";
+import { accountsEnabled } from "@/lib/features";
 import { TranslationDictionary } from "@/lib/i18n";
+import { TapyMark } from "@/components/tapy-mark";
 
 export interface SidebarWorkspaceHeaderProps {
   readonly translations: TranslationDictionary;
@@ -64,13 +66,7 @@ export function SidebarWorkspaceHeader(
               type="button"
               className="relative flex h-7 w-[76px] min-w-0 shrink-0 items-center gap-1 rounded-md px-[5px] text-start transition-colors hover:bg-surface-hover cursor-pointer"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/favicon.svg"
-                alt=""
-                aria-hidden="true"
-                className="size-5 shrink-0 rounded-sm"
-              />
+              <TapyMark className="size-5" />
               <span className="min-w-[30px] truncate text-ui font-medium text-foreground">
                 Tapy
               </span>
@@ -96,21 +92,23 @@ export function SidebarWorkspaceHeader(
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-          {/* 1.0 liefert ohne Konten aus: die Zeile steht sichtbar, aber
-              deaktiviert, statt beim Klick nichts zu tun. */}
-          <DropdownMenuItem
-            aria-disabled={!isAuthenticated}
-            onClick={() => {
-              if (isAuthenticated) void signOutUser();
-            }}
-            className={isAuthenticated ? undefined : "opacity-50"}
-          >
-            <LogOutIcon className="size-4" />
-            {props.translations.accountSignOut}
-            {isAuthenticated ? null : (
-              <span className={HINT_CLASS}>{props.translations.accountOnly}</span>
-            )}
-          </DropdownMenuItem>
+          {accountsEnabled ? (
+            <DropdownMenuItem
+              aria-disabled={!isAuthenticated}
+              onClick={() => {
+                if (isAuthenticated) void signOutUser();
+              }}
+              className={isAuthenticated ? undefined : "opacity-50"}
+            >
+              <LogOutIcon className="size-4" />
+              {props.translations.accountSignOut}
+              {isAuthenticated ? null : (
+                <span className={HINT_CLASS}>
+                  {props.translations.accountOnly}
+                </span>
+              )}
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
 

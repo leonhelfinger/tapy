@@ -357,6 +357,7 @@ export const ID_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Cadangan pemulihan diunduh",
   persistenceWarningDownloadFailed: "Tidak dapat membuat cadangan pemulihan",
   resultCopyFailed: "Tidak dapat menyalin ke clipboard",
+  fileDropUnsupported: "Hanya file .tapy atau teks yang dapat dijatuhkan.",
 
   workspaceRecoveryTitle: "Ruang kerja tidak dapat dimuat",
   workspaceRecoveryDescription:

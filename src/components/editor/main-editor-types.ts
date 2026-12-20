@@ -60,5 +60,9 @@ export interface MainEditorProps {
   readonly trashedSheets: ReadonlyArray<SheetDocument>;
   readonly onRestoreSheet: (sheetId: string) => void;
   readonly onPermanentlyDeleteSheet: (sheetId: string) => void;
-  readonly onDropFile?: (fileName: string, content: string) => void;
+  readonly onDropFile?: (
+    fileName: string,
+    content: string,
+    folderId?: string
+  ) => void;
 }

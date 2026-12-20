@@ -107,7 +107,7 @@ describe("Sidebar-Kopf und Tab-Leiste", () => {
     expect(brand.match(/size-7/g)?.length).toBe(2);
     expect(brand).toContain("size-7 rounded-full bg-surface-composer");
     expect(brand).toContain("hover:bg-surface-composer-hover");
-    expect(brand).toContain("size-5 shrink-0 rounded-sm");
+    expect(brand).toContain('<TapyMark className="size-5" />');
     // Beide „+" oeffnen das Erstellen-Fenster, nicht mehr ein Drei-Wege-Menue.
     expect(brand).toContain("onOpenComposer");
     expect(brand).not.toContain("translations.newFolder");
@@ -193,9 +193,12 @@ describe("Sidebar-Kopf und Tab-Leiste", () => {
     expect(brand).toContain("props.translations.changeWorkspace");
     expect(brand).toContain("DropdownMenuSubTrigger");
     expect(brand).not.toContain("appMenuShortcuts");
+    expect(brand).toContain("accountsEnabled ? (");
     expect(brand).toContain("props.translations.accountSignOut");
     expect(brand).toContain("props.translations.accountOnly");
     expect(brand).toContain("aria-disabled={!isAuthenticated}");
+    expect(brand).toContain("<TapyMark");
+    expect(brand).not.toContain('src="/favicon.svg"');
     expect(brand).not.toContain("onToggleSheets");
   });
 
@@ -304,5 +307,36 @@ describe("Sidebar-Kopf und Tab-Leiste", () => {
     const storage = read("src/hooks/sheets/sheets-storage.ts");
     expect(storage).toContain('const viewMode: SidebarViewMode = "list";');
     expect(storage).not.toContain('parsed.viewMode === "grid"');
+  });
+});
+
+describe("1.1 polish — brand, accounts and sync copy", () => {
+  it("uses the real Tapy mark in the workspace switcher, composer and Sheetbooks card", () => {
+    const brand = read("src/components/sidebar/sidebar-brand.tsx");
+    const composer = read("src/components/my-sheets/sheet-composer-dialog.tsx");
+    const card = read("src/components/settings/sheetbooks-overview-card.tsx");
+    expect(brand).toContain("<TapyMark");
+    expect(composer).toContain("<TapyMark");
+    expect(card).toContain("<TapyMark");
+    expect(brand).not.toContain('src="/favicon.svg"');
+    expect(composer).not.toContain('src="/favicon.svg"');
+    expect(card).not.toContain("FilesIcon");
+    expect(card).not.toContain("bg-icon-blue");
+  });
+
+  it("omits the dead Sign out row while accounts are disabled", () => {
+    const brand = read("src/components/sidebar/sidebar-brand.tsx");
+    expect(brand).toContain("import { accountsEnabled } from \"@/lib/features\"");
+    expect(brand).toContain("{accountsEnabled ? (");
+    expect(brand).toContain("props.translations.accountSignOut");
+    expect(brand).toContain("aria-disabled={!isAuthenticated}");
+  });
+
+  it("removes the contradictory 'Cloud sync is not part of Tapy 1.0' copy", () => {
+    const sync = read("src/components/settings/cloud-sync-settings-section.tsx");
+    expect(sync).not.toContain("not part of Tapy 1.0");
+    expect(sync).not.toContain("nicht Teil von Tapy 1.0");
+    expect(sync).toContain("if (!accountsEnabled)");
+    expect(sync).toContain("return <></>;");
   });
 });
