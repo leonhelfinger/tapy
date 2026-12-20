@@ -433,7 +433,7 @@ export const FR_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "Faites glisser pour redimensionner les résultats",
   exchangeRatesSnapshotHeading: "Taux de change (instantané du jour de sortie)",
   liveRatesNotIncluded:
-    "Les taux de change en direct ne font pas partie de Tapy 1.0. Le calculateur utilise les taux de référence fixes affichés ci-dessous.",
+    "Les taux de change en direct ne font pas partie de Tapy 1.1. Le calculateur utilise les taux de référence fixes affichés ci-dessous.",
 
   sheetMenuLastEditedBy: "Dernière modification par",
   sheetMenuYou: "Vous",

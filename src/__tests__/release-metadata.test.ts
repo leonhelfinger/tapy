@@ -30,8 +30,8 @@ describe("release metadata", () => {
   });
 
   it("formats the release day for the badge per language", () => {
-    expect(formatReleaseDate(RELEASE.date, "de")).toBe("19. Nov. 2026");
-    expect(formatReleaseDate(RELEASE.date, "en")).toBe("Nov 19, 2026");
+    expect(formatReleaseDate(RELEASE.date, "de")).toBe("20. Dez. 2026");
+    expect(formatReleaseDate(RELEASE.date, "en")).toBe("Dec 20, 2026");
   });
 
   it("injects the date into the badge text in every locale", () => {
@@ -182,7 +182,7 @@ describe("release metadata checker", () => {
       const result = runChecker(fixtureRoot);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "package.json version 1.0.1 != release.json 1.0.0"
+        "package.json version 1.0.1 != release.json 1.1.0"
       );
     } finally {
       fs.rmSync(fixtureRoot, { recursive: true, force: true });
@@ -194,19 +194,19 @@ describe("release metadata checker", () => {
     try {
       const result = runChecker(fixtureRoot);
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("RELEASE_NOTES_1.0.0.md is missing");
+      expect(result.stderr).toContain("RELEASE_NOTES_1.1.0.md is missing");
     } finally {
       fs.rmSync(fixtureRoot, { recursive: true, force: true });
     }
   });
 
   it("names release.json as the source when the notes date drifts", () => {
-    const fixtureRoot = createReleaseFixture({ notesDate: "20. November 2026" });
+    const fixtureRoot = createReleaseFixture({ notesDate: "21. Dezember 2026" });
     try {
       const result = runChecker(fixtureRoot);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "does not mention the release date from release.json (19. November 2026)"
+        "does not mention the release date from release.json (20. Dezember 2026)"
       );
     } finally {
       fs.rmSync(fixtureRoot, { recursive: true, force: true });
@@ -232,7 +232,7 @@ describe("release metadata checker", () => {
         "src-tauri/target/release/bundle/dmg"
       );
       fs.mkdirSync(dmgDir, { recursive: true });
-      fs.writeFileSync(path.join(dmgDir, "Tapy_1.0.0_aarch64.dmg"), "fresh dmg");
+      fs.writeFileSync(path.join(dmgDir, "Tapy_1.1.0_aarch64.dmg"), "fresh dmg");
 
       const result = runManifestChecker(fixtureRoot);
       const recordedSha = (
@@ -259,7 +259,7 @@ describe("release metadata checker", () => {
       const result = runChecker(fixtureRoot);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain(
-        "public/downloads/latest.json version 0.9.0 != release.json 1.0.0"
+        "public/downloads/latest.json version 0.9.0 != release.json 1.1.0"
       );
     } finally {
       fs.rmSync(fixtureRoot, { recursive: true, force: true });

@@ -422,7 +422,7 @@ export const EN_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "Drag to resize results",
   exchangeRatesSnapshotHeading: "Exchange rates (release-day snapshot)",
   liveRatesNotIncluded:
-    "Live exchange rates are not part of Tapy 1.0. The calculator uses the fixed reference rates shown below.",
+    "Live exchange rates are not part of Tapy 1.1. The calculator uses the fixed reference rates shown below.",
 
   sheetMenuLastEditedBy: "Last edited by",
   sheetMenuYou: "You",

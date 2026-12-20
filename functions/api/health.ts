@@ -8,7 +8,7 @@ export async function onRequestGet(): Promise<Response> {
   const payload = {
     status: "healthy",
     app: "tapy",
-    version: "1.0.0",
+    version: "1.1.0",
     edge: "cloudflare-pages",
     timestamp,
     latencyMs: Math.round(performance.now() - startedAt),

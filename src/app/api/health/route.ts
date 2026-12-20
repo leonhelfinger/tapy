@@ -23,7 +23,7 @@ export function GET(): NextResponse {
   const payload = {
     status: engineStatus === "ready" ? "healthy" : "degraded",
     app: "tapy",
-    version: "1.0.0",
+    version: "1.1.0",
     timestamp: new Date().toISOString(),
     services: {
       storage: "local-first",

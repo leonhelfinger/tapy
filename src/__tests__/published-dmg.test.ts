@@ -26,7 +26,7 @@ function makeFixture(sha256: string): { root: string; cleanup: () => void } {
   fs.writeFileSync(
     path.join(root, "public/latest.json"),
     JSON.stringify(
-      { version: "1.0.0", platforms: { "darwin-aarch64": { sha256 } } },
+      { version: "1.1.0", platforms: { "darwin-aarch64": { sha256 } } },
       null,
       2
     )

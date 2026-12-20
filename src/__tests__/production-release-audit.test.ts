@@ -24,7 +24,7 @@ describe("Audit 4 / Schritt 4: Production Release, Observability & Security Audi
     const body = await response.json();
     expect(body.status).toBe("healthy");
     expect(body.app).toBe("tapy");
-    expect(body.version).toBe("1.0.0");
+    expect(body.version).toBe("1.1.0");
     expect(body.services.engine).toBe("ready");
     expect(body.services.storage).toBe("local-first");
     expect(body.services.sync).toBe("operational");

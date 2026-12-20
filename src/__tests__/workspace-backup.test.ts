@@ -79,7 +79,7 @@ describe("Sprint 2 — full workspace backup schema", () => {
       workspace,
       tombstones,
       settings,
-      appVersion: "1.0.0",
+      appVersion: "1.1.0",
       exportedAt: "2026-12-19T00:00:00.000Z",
     });
 

@@ -142,6 +142,13 @@ describe("Audit 5: Desktop Architecture & Native OS Integration Suite", () => {
     );
     expect(tapyAssoc).toBeDefined();
     expect(tapyAssoc.role).toBe("Editor");
+
+    // Notebook keeps its manifest, history and trash inside the hidden
+    // `.tapy` folder. Tauri's fs plugin defaults to requiring a literal
+    // leading dot on Unix, which makes the runtime-allowed Notebook folder
+    // pattern miss `.tapy/**` and every read fail with "forbidden path".
+    // This must stay off for Notebook folders to be readable.
+    expect(conf.plugins?.fs?.requireLiteralLeadingDot).toBe(false);
   });
 
   it("validates src-tauri/capabilities/default.json ACL permissions", () => {

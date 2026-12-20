@@ -429,7 +429,7 @@ export const DE_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "Ziehen zum Anpassen der Ergebnisspalte",
   exchangeRatesSnapshotHeading: "Währungskurse (Stand Release-Tag)",
   liveRatesNotIncluded:
-    "Live-Kurse sind nicht Teil von Tapy 1.0. Der Rechner nutzt die unten gezeigten festen Richtwerte.",
+    "Live-Kurse sind nicht Teil von Tapy 1.1. Der Rechner nutzt die unten gezeigten festen Richtwerte.",
 
   sheetMenuLastEditedBy: "Zuletzt bearbeitet von",
   sheetMenuYou: "Du",

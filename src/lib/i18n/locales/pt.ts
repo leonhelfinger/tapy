@@ -432,7 +432,7 @@ export const PT_TRANSLATIONS: TranslationDictionary = {
   exchangeRatesSnapshotHeading:
     "Taxas de câmbio (instantâneo do dia de lançamento)",
   liveRatesNotIncluded:
-    "As taxas de câmbio em direto não fazem parte do Tapy 1.0. A calculadora usa as taxas de referência fixas mostradas abaixo.",
+    "As taxas de câmbio em direto não fazem parte do Tapy 1.1. A calculadora usa as taxas de referência fixas mostradas abaixo.",
 
   sheetMenuLastEditedBy: "Última edição por",
   sheetMenuYou: "Você",

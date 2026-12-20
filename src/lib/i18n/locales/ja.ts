@@ -414,7 +414,7 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   resizeResultsLabel: "ドラッグして結果列の幅を変更",
   exchangeRatesSnapshotHeading: "為替レート（リリース日時点）",
   liveRatesNotIncluded:
-    "ライブ為替レートは Tapy 1.0 には含まれていません。計算機は下に表示された固定参考レートを使用します。",
+    "ライブ為替レートは Tapy 1.1 には含まれていません。計算機は下に表示された固定参考レートを使用します。",
 
   sheetMenuLastEditedBy: "最終編集者",
   sheetMenuYou: "あなた",
