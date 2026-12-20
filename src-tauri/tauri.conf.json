@@ -54,6 +54,9 @@
     }
   },
   "plugins": {
+    "fs": {
+      "requireLiteralLeadingDot": false
+    },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE5MDFGQkQ0MkM3QTU4NTgKUldSQ1BnK09aVnN0R2ZzM2JvM1N3Tk1xYm5yMFlhTmV4Q01GcVhhZlprUDF4SllZWVd0NmEwT0IK",
       "endpoints": [
