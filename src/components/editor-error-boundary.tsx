@@ -7,6 +7,7 @@ import {
   RotateCcwIcon,
   CheckIcon,
 } from "lucide-react";
+import { readRecoveredEditorContent } from "@/lib/editor-recovery";
 
 interface EditorErrorBoundaryProps {
   readonly children: React.ReactNode;
@@ -51,29 +52,9 @@ export class EditorErrorBoundary extends React.Component<
       errorInfo
     );
 
-    let recovered = this.props.fallbackContent ?? "";
-    if (!recovered && typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("tapy_sheets_storage");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const activeId = parsed.activeSheetId;
-          const active = parsed.sheets?.find(
-            (s: { id: string }) => s.id === activeId
-          );
-          if (active?.content) {
-            recovered = active.content;
-          }
-        }
-      } catch (e) {
-        console.warn(
-          "[Tapy ErrorBoundary] Could not read localStorage snapshot:",
-          e
-        );
-      }
-    }
-
-    this.setState({ recoveredContent: recovered });
+    this.setState({
+      recoveredContent: readRecoveredEditorContent(this.props.fallbackContent),
+    });
   }
 
   private handleCopy = (): void => {

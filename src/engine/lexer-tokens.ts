@@ -19,9 +19,12 @@ export const DEFAULT_NUMBER_FORMAT_LOCALE: NumberFormatLocale = "de-DE";
  * folgen ("10 %"); vorher wurde das Prozentzeichen still verworfen.
  */
 const NUMBER_PATTERNS: Readonly<Record<NumberFormatLocale, RegExp>> = {
-  "en-US": /^(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)(?:\s*%)?/,
-  "de-DE": /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\d)(?:\s*%)?/,
-  "de-CH": /^(?:\d{1,3}(?:['’]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d)(?:\s*%)?/,
+  "en-US":
+    /^(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?(?!\d)(?:\s*%)?/,
+  "de-DE":
+    /^(?:\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?:[eE][+-]?\d+)?(?!\d)(?:\s*%)?/,
+  "de-CH":
+    /^(?:\d{1,3}(?:['’]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:[eE][+-]?\d+)?(?!\d)(?:\s*%)?/,
 };
 
 export const COMMON_LABEL_WORDS: ReadonlySet<string> = new Set([
@@ -128,19 +131,29 @@ export function parseNormalizedNumber(
   numberFormatLocale: NumberFormatLocale = DEFAULT_NUMBER_FORMAT_LOCALE
 ): number {
   const withoutPercent = numberString.replace(/%/g, "").trim();
+  // Scientific notation uses the same mantissa grammar as the active locale.
+  // Normalize only the mantissa, then append the unmodified exponent so
+  // parseFloat can apply it (including signed and very small exponents).
+  const exponentIndex = withoutPercent.search(/[eE]/);
+  const mantissa =
+    exponentIndex === -1
+      ? withoutPercent
+      : withoutPercent.slice(0, exponentIndex);
+  const exponent =
+    exponentIndex === -1 ? "" : withoutPercent.slice(exponentIndex);
+  let normalizedMantissa: string;
   if (numberFormatLocale === "en-US") {
-    return parseFloat(withoutPercent.replace(/,/g, ""));
+    normalizedMantissa = mantissa.replace(/,/g, "");
+  } else if (numberFormatLocale === "de-CH") {
+    normalizedMantissa = mantissa.replace(/['’]/g, "");
+  } else if (mantissa.includes(",")) {
+    normalizedMantissa = mantissa.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(mantissa)) {
+    normalizedMantissa = mantissa.replace(/\./g, "");
+  } else {
+    normalizedMantissa = mantissa;
   }
-  if (numberFormatLocale === "de-CH") {
-    return parseFloat(withoutPercent.replace(/['’]/g, ""));
-  }
-  if (withoutPercent.includes(",")) {
-    return parseFloat(withoutPercent.replace(/\./g, "").replace(",", "."));
-  }
-  if (/^\d{1,3}(?:\.\d{3})+$/.test(withoutPercent)) {
-    return parseFloat(withoutPercent.replace(/\./g, ""));
-  }
-  return parseFloat(withoutPercent);
+  return parseFloat(`${normalizedMantissa}${exponent}`);
 }
 
 export function isOperatorCharacter(character: string): boolean {

@@ -481,6 +481,7 @@ export interface TranslationDictionary {
   readonly persistenceWarningDownloaded: string;
   readonly persistenceWarningDownloadFailed: string;
   readonly resultCopyFailed: string;
+  readonly fileDropUnsupported: string;
   readonly notebookFsaDescription: string;
   readonly notebookFallbackDescription: string;
   readonly notebookStoredInBrowser: string;

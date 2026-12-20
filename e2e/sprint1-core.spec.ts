@@ -169,7 +169,7 @@ test.describe("Sprint 1 — result click actions", () => {
     });
     await page.locator('button[aria-label^="Ergebnisspalte"]').nth(1).click();
     await page.waitForTimeout(250);
-    await expect(textarea).toHaveValue("line 210\n20");
+    await expect(textarea).toHaveValue("line 2 10\n20");
   });
 });
 

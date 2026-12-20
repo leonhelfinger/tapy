@@ -116,6 +116,33 @@ function stripDescriptiveLabels(text: string): string {
   });
 }
 
+/*
+ * A numeric separator is not part of Tapy's number grammar. Previously an
+ * input such as "1_000+1" was silently read as "1 + 1" once the stray word
+ * was filtered as a label. Reject it explicitly once we know the line has
+ * mathematical intent instead of returning a plausible wrong value.
+ */
+function findNumericSeparator(lineText: string): string | null {
+  const match = /(?:^|[^A-Za-z0-9_äöüÄÖÜß])(\d[\d.,]*_\d[\d_.,]*)/.exec(
+    lineText
+  );
+  return match ? match[1] : null;
+}
+
+/*
+ * Dates are not a Tapy value type. Without this guard, ISO-like dates and
+ * dotted/slashed date literals fall apart into arithmetic (2026-12-19 became
+ * 1995, 19.12.2026 became 19.12). A pure note containing a date has no
+ * mathematical intent and stays Empty, so only computed lines are rejected.
+ */
+function findDateLiteral(lineText: string): string | null {
+  const match =
+    /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\.\d{1,2}\.\d{2,4}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/.exec(
+      lineText
+    );
+  return match ? match[0] : null;
+}
+
 function extractAssignmentFromLine(
   lineText: string
 ): { variableName: string; expressionText: string } | null {
@@ -242,6 +269,26 @@ export function evaluateExpressionLine(
   }
   const prepared = prepareTokens(lineText, context, currentLineIndex);
   if (!prepared) return { status: "Empty" };
+
+  const numericSeparator = findNumericSeparator(lineText);
+  if (numericSeparator) {
+    return {
+      status: "Error",
+      errorMessage: `Unerwartetes Token: ${numericSeparator}`,
+      errorCode: "unexpected-token",
+      errorParams: { token: numericSeparator },
+    };
+  }
+
+  const dateLiteral = findDateLiteral(lineText);
+  if (dateLiteral) {
+    return {
+      status: "Error",
+      errorMessage: `Unerwartetes Token: ${dateLiteral}`,
+      errorCode: "unexpected-token",
+      errorParams: { token: dateLiteral },
+    };
+  }
 
   try {
     return executeEvaluation(prepared, context, currentLineIndex);

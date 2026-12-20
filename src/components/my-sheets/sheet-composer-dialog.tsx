@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { ChevronRightIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +17,7 @@ import { SheetComposerFolderField } from "@/components/my-sheets/sheet-composer-
 import { SheetComposerTags } from "@/components/my-sheets/sheet-composer-tags";
 import { useTranslations } from "@/lib/settings-store";
 import { SheetFolder, SheetTag } from "@/types/sheets";
+import { TapyMark } from "@/components/tapy-mark";
 
 export interface SheetComposerValues {
   readonly title: string;
@@ -115,9 +115,7 @@ export function SheetComposerDialog(
           <DialogDescription className="sr-only">
             {translations.sheetComposerTitle}
           </DialogDescription>
-          <span className="flex size-4 items-center justify-center rounded-sm">
-            <Image src="/favicon.svg" alt="" width={16} height={16} />
-          </span>
+          <TapyMark className="size-4" />
           <span className="text-ui text-muted-foreground">Tapy</span>
           <ChevronRightIcon className="size-3 text-muted-foreground" />
           <span className="text-ui text-muted-foreground">

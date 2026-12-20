@@ -363,6 +363,7 @@ export const IT_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloadFailed:
     "Impossibile creare il backup di ripristino",
   resultCopyFailed: "Impossibile copiare negli appunti",
+  fileDropUnsupported: "Si possono trascinare solo file .tapy o di testo.",
 
   workspaceRecoveryTitle: "Impossibile caricare lo spazio di lavoro",
   workspaceRecoveryDescription:

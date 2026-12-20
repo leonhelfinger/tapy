@@ -342,6 +342,7 @@ export const ZH_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "恢复备份已下载",
   persistenceWarningDownloadFailed: "无法创建恢复备份",
   resultCopyFailed: "无法复制到剪贴板",
+  fileDropUnsupported: "只能拖入 .tapy 或文本文件。",
 
   workspaceRecoveryTitle: "无法加载工作区",
   workspaceRecoveryDescription:

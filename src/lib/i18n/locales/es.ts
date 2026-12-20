@@ -362,6 +362,7 @@ export const ES_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "Copia de recuperación descargada",
   persistenceWarningDownloadFailed: "No se pudo crear la copia de recuperación",
   resultCopyFailed: "No se pudo copiar al portapapeles",
+  fileDropUnsupported: "Solo se pueden soltar archivos .tapy o de texto.",
 
   workspaceRecoveryTitle: "No se pudo cargar el espacio de trabajo",
   workspaceRecoveryDescription:

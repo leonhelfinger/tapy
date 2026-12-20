@@ -157,7 +157,7 @@ export default function TapyPage(): React.JSX.Element {
             trashedSheets={sheetsState.trashedSheets}
             onRestoreSheet={sheetsState.restoreSheet}
             onPermanentlyDeleteSheet={sheetsState.permanentlyDeleteSheet}
-            onDropFile={(fileName, text) => sheetsState.createSheet(undefined, fileName, text)}
+            onDropFile={(fileName, text, folderId) => sheetsState.createSheet(folderId, fileName, text)}
           />
         </EditorErrorBoundary>
       </SidebarProvider>

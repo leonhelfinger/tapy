@@ -348,6 +348,7 @@ export const JA_TRANSLATIONS: TranslationDictionary = {
   persistenceWarningDownloaded: "復旧用バックアップをダウンロードしました",
   persistenceWarningDownloadFailed: "復旧用バックアップを作成できませんでした",
   resultCopyFailed: "クリップボードにコピーできませんでした",
+  fileDropUnsupported: ".tapy またはテキストファイルのみドロップできます。",
 
   workspaceRecoveryTitle: "ワークスペースを読み込めませんでした",
   workspaceRecoveryDescription:

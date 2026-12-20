@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FilesIcon, RotateCcwIcon } from "lucide-react";
+import { RotateCcwIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { TranslateFn } from "@/lib/i18n";
 import { SettingsGroupSection } from "@/components/settings/settings-primitives";
+import { TapyMark } from "@/components/tapy-mark";
 
 export function SheetbooksOverviewCard(props: {
   readonly sheetsCount: number;
@@ -40,9 +41,7 @@ export function SheetbooksOverviewCard(props: {
     <div className="flex flex-col gap-3">
       <Card size="sm">
         <CardContent className="flex items-center gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-icon-blue text-icon-fg">
-            <FilesIcon className="size-4" />
-          </div>
+          <TapyMark className="size-8" />
           <div className="flex flex-col gap-0.5">
             <span className="text-ui font-medium text-foreground">
               {t("settings.general.sheetbooksTitle")}

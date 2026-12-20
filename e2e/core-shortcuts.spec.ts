@@ -26,7 +26,7 @@ test.describe("Core Keyboard Shortcuts & Accessibility Navigation (E2E)", () => 
     await expect(settingsDialog).not.toBeVisible();
   });
 
-  test("creates a new sheet via Modifier+N and updates tab list", async ({
+  test("opens the composer via Modifier+N and creates a new sheet", async ({
     page,
     isMobile,
   }) => {
@@ -38,10 +38,37 @@ test.describe("Core Keyboard Shortcuts & Accessibility Navigation (E2E)", () => 
     const initialTabsCount = await page.locator('[role="tab"]').count();
 
     await page.keyboard.press(`${modifier}+n`);
-    await page.waitForTimeout(300);
+    const composer = page.getByRole("dialog");
+    await expect(composer).toBeVisible();
 
-    const newTabsCount = await page.locator('[role="tab"]').count();
-    expect(newTabsCount).toBe(initialTabsCount + 1);
+    // The shortcut must not only add the temporary "My sheets" view tab: the
+    // sheet itself only exists after the composer has been submitted.
+    await composer.locator("input").first().fill("Shortcut sheet");
+    await composer.locator("button").last().click();
+    await expect(composer).toBeHidden();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = window.localStorage.getItem("tapy.workspace.v3");
+          if (!raw) return false;
+          const workspace = JSON.parse(raw) as {
+            readonly activeSheetId: string | null;
+            readonly sheets: ReadonlyArray<{ id: string; title: string }>;
+          };
+          const active = workspace.sheets.find(
+            (sheet) => sheet.id === workspace.activeSheetId
+          );
+          return active?.title === "Shortcut sheet";
+        })
+      )
+      .toBe(true);
+    await expect(
+      page.locator('[role="tab"][aria-selected="true"]')
+    ).toContainText("Shortcut sheet");
+    expect(await page.locator('[role="tab"]').count()).toBeGreaterThanOrEqual(
+      initialTabsCount
+    );
   });
 
   test("supports WAI-ARIA roving tabindex navigation across tabs", async ({

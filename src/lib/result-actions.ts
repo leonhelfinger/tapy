@@ -32,8 +32,17 @@ export function insertLineReference(
   const reference = `line ${lineIndex}`;
   const start = Math.max(0, Math.min(selectionStart, content.length));
   const end = Math.max(start, Math.min(selectionEnd, content.length));
+  // A reference is a token pair ("line" + number). If it is inserted flush
+  // against an identifier character it would merge into one token (for
+  // example "line 210" instead of a reference followed by "10"). Keep one
+  // separating space on either side where needed.
+  const isIdentifierCharacter = (character: string | undefined): boolean =>
+    character !== undefined && /[A-Za-z0-9_äöüÄÖÜß]/.test(character);
+  const leadingSpace = isIdentifierCharacter(content[start - 1]) ? " " : "";
+  const trailingSpace = isIdentifierCharacter(content[end]) ? " " : "";
+  const insertion = `${leadingSpace}${reference}${trailingSpace}`;
   return {
-    nextContent: `${content.slice(0, start)}${reference}${content.slice(end)}`,
-    cursor: start + reference.length,
+    nextContent: `${content.slice(0, start)}${insertion}${content.slice(end)}`,
+    cursor: start + insertion.length,
   };
 }
